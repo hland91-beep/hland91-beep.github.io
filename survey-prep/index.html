@@ -46,10 +46,11 @@
   .st{flex:0 0 auto;font-size:15px;font-weight:700;border-radius:999px;padding:2px 10px;margin-top:3px;border:1px solid var(--line);color:var(--g);background:#faf9f6;}
   .st.ans{background:var(--ok-l);border-color:#9fd8b5;color:var(--ok);}
   .st.unk{background:var(--warn-l);border-color:#f0d9a8;color:var(--warn);}
+  .st.fix{background:#fdecea;border-color:#e6a39b;color:var(--err);}
   .st.na{background:#eee;border-color:#ccc;color:#444;}
   .q.isna .qb,.page.secna .q .qb{opacity:.4;}
   .nanote{display:none;}
-  .q.isna .nanote{display:block;}
+  .q.isna .nanote,.page.secna > .nanote{display:block;}
 
   .f{margin:14px 0 0;}
   .f:first-child{margin-top:0;}
@@ -81,6 +82,7 @@
   details.rowc > summary::-webkit-details-marker{display:none;}
   .rs{flex:0 0 auto;font-size:15px;font-weight:700;border-radius:999px;padding:2px 10px;border:1px solid var(--line);color:var(--g);background:#faf9f6;}
   .rs.on{background:var(--ok-l);border-color:#9fd8b5;color:var(--ok);}
+  .rowc .rs.fix{background:#fdecea;border-color:#e6a39b;color:var(--err);}
   .rb{padding:2px 14px 16px;}
 
   .na-btn{display:block;width:100%;margin-top:14px;min-height:50px;padding:10px;border:2px dashed #8a8780;border-radius:11px;background:#fff;font-size:17px;font-weight:700;color:var(--g);cursor:pointer;}
@@ -332,38 +334,118 @@ var PQW_TXT = {
   hint: { know: '아는 만큼만 적습니다.', time: '20분쯤 걸립니다.', zero: '없으면 0을 적습니다.', unk: '모르면 「모름」을 누릅니다.', diff: '0과 모름은 다르게 셉니다.',
     na: '해당 없으면 「해당 없음」입니다.', money: '금액은 만 원 단위입니다.', noId: '주민등록번호는 적지 않습니다.', noAcct: '계좌번호는 적지 않습니다.', noHealth: '건강 상태도 적지 않습니다.',
     local: '답은 이 기기에만 저장합니다.', send: '마지막 쪽에서 직접 보냅니다.', rows: '해당하는 줄만 눌러 적습니다.', pick1: '하나만 고릅니다.', pickAll: '해당하는 것을 모두 고릅니다.',
-    naOn: '해당 없음으로 적었습니다.', naOff: '다시 누르면 풀립니다.', blankOk: '빈칸이 있어도 보내도 됩니다.', go: '번호를 누르면 그 쪽으로 갑니다.',
+    naOn: '해당 없음으로 적었습니다.', naOff: '다시 누르면 풀립니다.', blankOk: '빈칸이 있어도 보내도 됩니다.', fix: '빨간 칸을 다시 적습니다.', fixNo: '고치지 않으면 빈칸으로 갑니다.', go: '번호를 누르면 그 쪽으로 갑니다.',
     as1: '받은 값이 있을 때만 적습니다.', as2: '비우면 상담사가 정합니다.', copy1: '「답 복사하기」를 누릅니다.', copy2: '상담사 대화창에 붙여 보냅니다.', docsSep: '서류는 대화창으로 따로 보냅니다.',
     manual: '글을 길게 눌러 모두 복사합니다.', fileAlt: '저장이 안 되면 복사를 씁니다.', doc1: '화면 사진이나 PDF 모두 됩니다.', doc2: '있는 것만 보냅니다.', doc3: '보낸 서류에 표시합니다.',
     doc4: '번호는 가리고 보내도 됩니다.', shared: '함께 쓰는 기기면 보낸 뒤 지웁니다.', asOf: '비우면 오늘 날짜로 적습니다.' },
   msg: { lead: '적어 주신 답으로 지금 상태와 할 일을 정리합니다.', draft: '적던 답이 이 기기에 남아 있습니다.',
-    eNum: '숫자가 아닙니다. 모르면 「모름」을 누릅니다.', eYear: '네 자리 연도가 아닙니다. 2031처럼 적습니다.', ePick: '고를 개수를 넘었습니다. 하나를 빼고 고릅니다.', ePct: '0에서 20 사이 숫자가 아닙니다. 다시 적습니다.',
+    eNum: '숫자로 읽지 못했습니다. 숫자만 적거나 「모름」을 누릅니다.', eWon: '금액을 읽지 못했습니다. 500이나 1억 5000만처럼 적습니다.', ePer: '0에서 100 사이가 아닙니다. 3.25처럼 적습니다.',
+    eBirth: '날짜로 읽지 못했습니다. 1974-06-15처럼 적습니다.', eId: '주민등록번호는 적지 않습니다. 생년월일만 적습니다.',
+    stop: '고칠 칸이 있습니다. 한 번 더 누르면 넘어갑니다.', naFree: '답을 적어 「해당 없음」을 풀었습니다.', other: '다른 창에서 바꾼 답을 합쳤습니다.', eYear: '네 자리 연도가 아닙니다. 2031처럼 적습니다.', ePick: '고를 개수를 넘었습니다. 하나를 빼고 고릅니다.', ePct: '0에서 20 사이 숫자가 아닙니다. 다시 적습니다.',
     eCopy: '복사가 막혀 있습니다. 아래 글을 길게 눌러 복사합니다.', eFile: '파일 저장이 막혀 있습니다. 「답 복사하기」를 씁니다.', eShare: '공유가 열리지 않습니다. 「답 복사하기」를 씁니다.',
     eStore: '이 기기에 임시 저장이 안 됩니다. 창을 닫기 전에 보냅니다.', eEmpty: '아직 적은 답이 없습니다. 1쪽부터 적습니다.',
     okCopy: '답을 복사했습니다. 대화창에 붙여 보냅니다.', okFile: '파일로 저장했습니다. 대화창에 올려 보냅니다.', okErase: '이 기기의 답을 모두 지웠습니다.', okResume: '적던 답을 불러왔습니다.',
+    askFresh: '새로 쓰면 적던 답이 모두 지워집니다. 지운 답은 되찾지 못합니다.',
     askErase: '적은 답을 이 기기에서 모두 지웁니다. 지운 답은 되찾지 못합니다.', allDone: '모든 문항을 적었습니다.' },
-  head: { how: '적는 방법', not: '적지 않는 것', way: '답이 가는 길', docs: '미팅 전에 보낼 서류', send: '확인하고 보내기', out: '답 보내기', manual: '복사가 안 될 때', as: '상담사가 알려 준 계산 값', sec: '절마다 적은 문항', blank: '빈 문항' }
+  head: { how: '적는 방법', not: '적지 않는 것', way: '답이 가는 길', docs: '미팅 전에 보낼 서류', send: '확인하고 보내기', out: '답 보내기', manual: '복사가 안 될 때', as: '상담사가 알려 준 계산 값', sec: '절마다 적은 문항', blank: '빈 문항', fix: '고칠 칸' }
 };
 function pqwNew() { return { v: PREPQ_VER, asOf: '', meet: '', a: {}, na: {}, src: {}, docs: {}, as: {} }; }
-/* 한 칸 적기 — 앱 그릇의 정규형(prepqClean)을 다시 거쳐도 바뀌지 않는 값만 둔다. 돌려주는 값: 'ok' · 'num' · 'year'(못 읽음 → 칸을 비운다) */
+/* 칸 → 단위(정의의 네 번째 자리). 금액 · 퍼센트 읽는 법이 단위로 갈린다 */
+var _pqwU = null;
+function pqwUnit(k) {
+  if (!_pqwU) {
+    _pqwU = Object.create(null);
+    PREPQ_DEF.forEach(function (S) { S[2].forEach(function (Q) { Q[2].forEach(function (f) {
+      if (f[2] === 'T') f[3].r.forEach(function (r) { f[3].c.forEach(function (c) { if (c[2] === 'n') _pqwU[Q[0] + '.' + r[0] + '.' + c[0]] = c[3] || ''; }); });
+      else if (f[2] === 'n') _pqwU[Q[0] + '.' + f[0]] = f[3] || '';
+    }); }); });
+  }
+  return _pqwU[k] || '';
+}
+/* 전각 글자 → 반각 · 앞뒤 공백 걷기 */
+function pqwFlat(raw) { return String(raw == null ? '' : raw).replace(/[\uff01-\uff5e]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xfee0); }).replace(/[\s\u3000]+/g, ' ').trim(); }
+/* 세 자리 쉼표와 낱말 사이 공백을 걷는다. 「3,25」 「30 40」처럼 뜻이 갈리는 글은 ''(읽지 않음) */
+function pqwTight(raw) {
+  var s = pqwFlat(raw); if (/\d \d/.test(s)) return '';
+  s = s.replace(/ /g, '').replace(/(^|[^\d,.])(\d{1,3}(?:,\d{3})+)(?![\d,])/g, function (m, a, b) { return a + b.replace(/,/g, ''); });
+  return s.indexOf(',') >= 0 ? '' : s;
+}
+function pqwPlain(s) { return /^\d+\.?\d*$/.test(s) ? parseFloat(s) : NaN; }
+/* 금액 → 만 원. 500 · 500만 · 5천만 · 1억 · 1.5억 · 1억 5000만 · 1억 5000 · 5,000,000원. 못 읽으면 NaN */
+function pqwWon(raw) {
+  var s = pqwTight(raw), won = /원$/.test(s); if (won) s = s.slice(0, -1);
+  var n = pqwPlain(s); if (isFinite(n)) return !won ? n : n >= 10000 ? n / 10000 : NaN;   /* 「500원」은 500만 원인지 갈린다 → 읽지 않는다 */
+  var small = function (x) {
+    var p = pqwPlain(x), m; if (isFinite(p)) return p;
+    if ((m = /^(\d+\.?\d*)천(?:(\d)백)?(?:(\d)십)?$/.exec(x))) return parseFloat(m[1]) * 1000 + (+m[2] || 0) * 100 + (+m[3] || 0) * 10;
+    if ((m = /^(\d)백(?:(\d)십)?$/.exec(x))) return +m[1] * 100 + (+m[2] || 0) * 10;
+    if ((m = /^(\d)천(\d{3})$/.exec(x))) return +m[1] * 1000 + (+m[2]);
+    return NaN;
+  };
+  var e = /^(\d+\.?\d*)억(.*)$/.exec(s), eok = e ? parseFloat(e[1]) : 0, rest = e ? e[2] : s;
+  if (e && !rest) return Math.round(eok * 1e10) / 1e6;
+  var man = /만$/.test(rest); if (man) rest = rest.slice(0, -1); else if (won) return NaN;
+  var r = small(rest); if (!isFinite(r) || (e && (r >= 10000 || eok % 1))) return NaN;
+  return Math.round((eok * 10000 + r) * 1e6) / 1e6;
+}
+/* 생년월일 → 'YYYY-MM-DD' 또는 'YYYY'(앱이 받는 두 꼴). 못 읽거나 없는 날짜면 ''. 두 자리 연도는 올해보다 크면 1900년대 */
+function pqwBirth(raw) {
+  var s = pqwFlat(raw).replace(/ /g, '').replace(/생$/, ''), now = new Date(), Y = now.getFullYear(), m;
+  var yy = function (x) { return x.length === 4 ? +x : +x > Y % 100 ? 1900 + (+x) : 2000 + (+x); };
+  if ((m = /^(\d{4})년?$/.exec(s)) || (m = /^(\d{2})년$/.exec(s))) { var y = yy(m[1]); return y >= 1900 && y <= Y ? String(y) : ''; }
+  m = /^(\d{4}|\d{2})[.\-\/년](\d{1,2})[.\-\/월](\d{1,2})[.일]?$/.exec(s) || /^(\d{4})(\d{2})(\d{2})$/.exec(s);
+  if (!m && !/^(19|20)\d{2}(0[1-9]|1[0-2])$/.test(s)) m = /^(\d{2})(\d{2})(\d{2})$/.exec(s);   /* 「200503」은 2005년 3월과 갈린다 → 읽지 않는다 */
+  if (!m) return '';
+  var a = yy(m[1]), b = +m[2], c = +m[3], d = new Date(a, b - 1, c);
+  if (a < 1900 || d.getFullYear() !== a || d.getMonth() !== b - 1 || d.getDate() !== c || d > now) return '';
+  return a + '-' + (b < 10 ? '0' : '') + b + '-' + (c < 10 ? '0' : '') + c;
+}
+/* 연·월 칸 — 2030.6 · 2030년 6월 · 203006 → 2030-06. 다른 글은 적은 그대로 둔다(앱도 글로 받는다) */
+function pqwYm(s) {
+  var m = /^((?:19|20)\d{2})(?:[.\-\/년](\d{1,2})[.월]?|(\d{2}))$/.exec(pqwFlat(s).replace(/ /g, '')), mo = m ? +(m[2] || m[3]) : 0;
+  return mo >= 1 && mo <= 12 ? m[1] + '-' + (mo < 10 ? '0' : '') + mo : s;
+}
+/* 한 칸 읽기 → { v: 값(비면 null) } 또는 { e: 까닭 }. 앱 그릇의 정규형(prepqClean)을 다시 거쳐도 바뀌지 않는 값만 낸다
+   까닭: 'num' 숫자 · 'won' 금액 · 'pct' 퍼센트 · 'year' 연도 · 'birth' 생년월일 · 'id' 주민등록번호 꼴 */
+function pqwRead(k, raw) {
+  var as = /^as\.(inf|ret|pre)$/.test(k), d = as ? { t: 'n' } : _pqIndex().key[k]; if (!d) return { e: 'num' };
+  var s = String(raw == null ? '' : raw), n;
+  if (d.t === 't') {
+    s = s.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 200).trim(); if (!s) return { v: null };
+    if (/^2-1\.\w+\.birth$/.test(k)) { if (/\d{6}\s*-?\s*[\d*]{7}/.test(pqwFlat(s))) return { e: 'id' }; n = pqwBirth(s); return n ? { v: n } : { e: 'birth' }; }
+    return { v: /^(7-4\.\w+\.end|8-2\.\w+\.when)$/.test(k) ? pqwYm(s) : s };
+  }
+  if (d.t !== 'n' && d.t !== 'y') return { e: 'num' };
+  s = pqwFlat(s); if (s === '') return { v: null };
+  if (s === '?' && !as) return { v: '?' };
+  if (d.t === 'y') { s = pqwTight(s).replace(/년$/, ''); n = /^\d{4}$/.test(s) ? +s : NaN; return n >= 1900 && n <= 2200 ? { v: n } : { e: 'year' }; }
+  var u = as ? '%' : pqwUnit(k);
+  if (u === '만 원') { n = pqwWon(s); return n >= 0 && n <= 1e9 ? { v: n } : { e: 'won' }; }
+  s = pqwTight(s);
+  if (u === '%') { n = pqwPlain(s.replace(/(%|퍼센트|프로)$/, '')); return n >= 0 && n <= (as ? 20 : 100) ? { v: n } : { e: 'pct' }; }
+  if (u === '세') s = s.replace(/[세살]$/, ''); else if (u && s.slice(-u.length) === u) s = s.slice(0, -u.length);
+  n = pqwPlain(s); return n >= 0 && n <= 1e9 ? { v: n } : { e: 'num' };
+}
+/* 못 읽은 글(bad)은 답에 넣지 않고 따로 둔다 — 칸에 그대로 보이고, 임시 저장에 남고, 보내는 답에는 실리지 않는다 */
+function pqwKeep(st, k, raw, e) { if (e && e !== 'id') { if (!st.bad) st.bad = {}; st.bad[k] = String(raw).slice(0, 200); } else if (st.bad) delete st.bad[k]; }
+/* 고칠 칸 — 못 읽은 글이 있는 칸(「해당 없음」으로 둔 문항은 뺀다) */
+function pqwBad(st, sec) { var X = _pqIndex(); return Object.keys((st && st.bad) || {}).filter(function (k) { if (!X.key[k]) return false; var q = X.key[k].q, s = X.q[q].sec; return !st.na[q] && !st.na[s] && (!sec || s === sec); }); }
+/* 한 칸 적기 — 돌려주는 값: 'ok' 또는 pqwRead 의 까닭(못 읽음 → 답은 비우고 적은 글은 bad 에 둔다) */
 function pqwSet(st, k, raw) {
-  var d = _pqIndex().key[k]; if (!d) return 'num';
-  var s = String(raw == null ? '' : raw);
-  if (d.t === 't') { s = s.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 200).trim(); if (s) st.a[k] = s; else delete st.a[k]; return 'ok'; }
-  if (d.t !== 'n' && d.t !== 'y') return 'num';
-  s = s.trim();
-  if (s === '') { delete st.a[k]; return 'ok'; }
-  if (s === '?' || s === '？') { st.a[k] = '?'; return 'ok'; }
-  s = s.replace(/,/g, '');
-  var n = /^\d+\.?\d*$/.test(s) ? parseFloat(s) : NaN;
-  if (!isFinite(n) || n > 1e9) { delete st.a[k]; return 'num'; }
-  if (d.t === 'y') { n = Math.round(n); if (n < 1900 || n > 2200) { delete st.a[k]; return 'year'; } }
-  st.a[k] = n; return 'ok';
+  if (!_pqIndex().key[k]) return 'num';
+  var r = pqwRead(k, raw);
+  if (r.e || r.v === null) delete st.a[k]; else st.a[k] = r.v;
+  pqwKeep(st, k, raw, r.e); return r.e || 'ok';
+}
+/* 답을 적은 칸의 「해당 없음」(문항 · 절)을 푼다 — 켜진 채 적은 답은 앱 계산에서 빠지기 때문이다. 푼 것이 있으면 true */
+function pqwFree(st, k) {
+  var X = _pqIndex(), d = X.key[k]; if (!d || (st.a[k] == null && !(st.bad && st.bad[k]))) return false;
+  var on = !!(st.na[d.q] || st.na[X.q[d.q].sec]); delete st.na[d.q]; delete st.na[X.q[d.q].sec]; return on;
 }
 /* 모름 — 숫자·연도 칸만. 켜면 「?」, 끄면 빈칸 */
 function pqwUnk(st, k, on) {
   var d = _pqIndex().key[k]; if (!d || (d.t !== 'n' && d.t !== 'y')) return false;
-  if (on) st.a[k] = '?'; else if (st.a[k] === '?') delete st.a[k];
+  if (on) { st.a[k] = '?'; pqwKeep(st, k, '', ''); } else if (st.a[k] === '?') delete st.a[k];
   return true;
 }
 /* 고르기 — 하나 고르기는 다시 누르면 지운다. 여럿 고르기는 상한을 넘으면 'full' */
@@ -386,11 +468,9 @@ function pqwDoc(st, id, v) {
 /* 가정 칸 — 물가(inf) · 은퇴 뒤 수익률(ret) · 은퇴 전 수익률(pre): 0~20 % */
 function pqwAs(st, k, raw) {
   if (k !== 'inf' && k !== 'ret' && k !== 'pre') return 'bad';
-  var s = String(raw == null ? '' : raw).trim().replace(/,/g, '');
-  if (s === '') { delete st.as[k]; return 'ok'; }
-  var n = /^\d+(\.\d+)?$/.test(s) ? parseFloat(s) : NaN;
-  if (!isFinite(n) || n > 20) { delete st.as[k]; return 'bad'; }
-  st.as[k] = n; return 'ok';
+  var r = pqwRead('as.' + k, raw);
+  if (r.e || r.v === null) delete st.as[k]; else st.as[k] = r.v;
+  pqwKeep(st, 'as.' + k, raw, r.e); return r.e ? 'bad' : 'ok';
 }
 function pqwDate(st, k, raw) { if (k !== 'asOf' && k !== 'meet') return false; st[k] = _pqYMD(raw); return true; }
 function pqwStat(st) { return prepqStat(st); }
@@ -405,16 +485,37 @@ function pqwExport(st, today) {
 }
 /* 보내는 글 — 머리 한 줄(중괄호 없음) + JSON 한 줄. 앱은 첫 { 부터 끝 } 까지를 읽는다 */
 function pqwText(st, today) {
-  var E = pqwExport(st, today), S = prepqStat(E.prepQ);
-  return '준비 질문서 답 · 작성일 ' + (E.prepQ.asOf || '없음') + ' · 적은 문항 ' + (S.total - S.blank) + '/' + S.total + '\n' + JSON.stringify(E);
+  var E = pqwExport(st, today), S = prepqStat(E.prepQ), nb = pqwBad(st).length;
+  return '준비 질문서 답 · 작성일 ' + (E.prepQ.asOf || '없음') + ' · 적은 문항 ' + (S.total - S.blank) + '/' + S.total + (nb ? ' · 고칠 칸 ' + nb : '') + '\n' + JSON.stringify(E);
 }
 function pqwFileName(today) { return '준비질문서_답_' + String(_pqYMD(today) || '').replace(/-/g, '') + '.json'; }
 /* 임시 저장 글 ↔ 상태 */
-function pqwDraftOut(st, page) { return JSON.stringify({ form: PQW_FORM, page: page | 0, prepQ: prepqClean(st) || pqwNew() }); }
+function pqwDraftOut(st, page) {
+  var o = { form: PQW_FORM, page: page | 0, prepQ: prepqClean(st) || pqwNew() };
+  if (st && st.bad && Object.keys(st.bad).length) o.bad = st.bad;
+  return JSON.stringify(o);
+}
 function pqwDraftIn(raw) {
   var o = null; try { o = JSON.parse(String(raw || '')); } catch (_) { return null; }
-  var Q = (o && o.form === PQW_FORM) ? prepqClean(o) : null; if (!Q || !pqwHasAny(Q)) return null;
+  var Q = (o && o.form === PQW_FORM) ? prepqClean(o) : null; if (!Q) return null;
+  Object.keys(Q.a).forEach(function (k) { if (/^2-1\.\w+\.birth$/.test(k)) pqwSet(Q, k, Q.a[k]); });   /* 앞 판이 적은 글 그대로 둔 생년월일도 읽는다 */
+  var b = (o.bad && typeof o.bad === 'object') ? o.bad : {};
+  Object.keys(b).forEach(function (k) { if (typeof b[k] !== 'string') return; var r = pqwRead(k, b[k]); if (r.e && r.e !== 'id' && (/^as\./.test(k) || _pqIndex().key[k])) pqwKeep(Q, k, b[k], r.e); });
+  if (!pqwKept(Q)) return null;
   return { st: Q, page: (o.page | 0) > 0 ? (o.page | 0) : 0 };
+}
+/* 임시 저장할 것이 있는가 — 답이거나 못 읽은 글 */
+function pqwKept(st) { return pqwHasAny(st) || Object.keys((st && st.bad) || {}).length > 0; }
+/* 두 창에서 적은 답 합치기 — 이 창이 마지막으로 본 것(base)과 달라진 칸만 이 창 값(mine), 나머지는 다른 창 값(theirs) */
+function pqwMerge(base, mine, theirs) {
+  var out = pqwNew(), J = JSON.stringify; base = base || pqwNew(); theirs = theirs || pqwNew(); out.bad = {};
+  ['asOf', 'meet'].forEach(function (k) { out[k] = mine[k] !== base[k] ? mine[k] : theirs[k]; });
+  ['a', 'na', 'docs', 'as', 'bad'].forEach(function (g) {
+    var b = base[g] || {}, m = mine[g] || {}, t = theirs[g] || {};
+    Object.keys(Object.assign({}, m, t)).forEach(function (k) { var v = J(m[k]) !== J(b[k]) ? m[k] : t[k]; if (v !== undefined) out[g][k] = v; });
+  });
+  Object.keys(out.bad).forEach(function (k) { if (out.a[k] !== undefined) delete out.bad[k]; });
+  return out;
 }
 /* 만 원 금액을 읽는 글 — 1,000만 원부터(단위 실수를 눈으로 잡는다). 250000 → 「25억 원」 · 12500 → 「1억 2,500만 원」 */
 function pqwKor(n) {
@@ -428,10 +529,11 @@ function pqwKor(n) {
 /* ── 화면층 ─────────────────────────────────────────────────────────────── */
 (function () {
   'use strict';
-  var T = PQW_TXT, X = _pqIndex(), ST = pqwNew(), PAGE = 0, DRAFT = null, storeBad = false, saveT = 0;
+  var T = PQW_TXT, X = _pqIndex(), ST = pqwNew(), PAGE = 0, DRAFT = null, SEEN = null, PASSED = '', storeBad = false, saveT = 0;
   var PAGES = ['start'].concat(PREPQ_DEF.map(function (S) { return S[0]; }), ['docs', 'send']);
   var view = document.getElementById('view'), bPrev = document.getElementById('b-prev'), bNext = document.getElementById('b-next');
-  var ST_TXT = { ans: '적음', unk: '모름', na: '해당 없음', blank: '빈칸' };
+  var ST_TXT = { ans: '적음', unk: '모름', na: '해당 없음', blank: '빈칸', fix: '고칠 칸' };
+  var ERR = { num: T.msg.eNum, won: T.msg.eWon, pct: T.msg.ePer, year: T.msg.eYear, birth: T.msg.eBirth, id: T.msg.eId };
 
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function p2(n) { return (n < 10 ? '0' : '') + n; }
@@ -441,20 +543,26 @@ function pqwKor(n) {
   function toast(msg) { var t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._h); toast._h = setTimeout(function () { t.classList.remove('on'); }, 3200); }
   function rowName(r) { return /^\d+$/.test(r[1]) ? r[1] + '번' : r[1]; }
 
+  /* 못 읽은 글 — 칸에 그대로 다시 보이고 까닭을 붙인다 */
+  function raw(k) { return ST.bad ? ST.bad[k] : undefined; }
+  function errOf(k) { return raw(k) === undefined ? '' : ERR[pqwRead(k, raw(k)).e] || ''; }
+  function fixIn(pre) { return pqwBad(ST).some(function (k) { return k.indexOf(pre + '.') === 0; }); }
+  function qSt(S, q) { return fixIn(q) ? 'fix' : S.byQ[q]; }
+
   /* ── 칸 그리기 ── */
   function hNum(k, label, unit, t, aria) {
     var v = ST.a[k], unk = v === '?', num = (typeof v === 'number') ? v : null;
     return '<div class="f" data-f="' + k + '">' + (label ? '<label class="fl" for="' + fid(k) + '">' + esc(label) + '</label>' : '')
-      + '<div class="fr"><input type="text" inputmode="' + (t === 'y' ? 'numeric' : 'decimal') + '" autocomplete="off" class="in num" id="' + fid(k) + '" data-k="' + k + '"' + (label ? '' : ' aria-label="' + esc(aria) + '"')
-      + ' placeholder="' + (unk ? esc(T.btn.unk) : '') + '" value="' + esc(num == null ? '' : num) + '">'
+      + '<div class="fr"><input type="text" inputmode="' + (t === 'y' ? 'numeric' : 'decimal') + '" autocomplete="off" class="in num' + (errOf(k) ? ' bad' : '') + '" id="' + fid(k) + '" data-k="' + k + '"' + (label ? '' : ' aria-label="' + esc(aria) + '"')
+      + ' placeholder="' + (unk ? esc(T.btn.unk) : '') + '" value="' + esc(raw(k) !== undefined ? raw(k) : num == null ? '' : num) + '">'
       + '<span class="unit">' + esc(unit || (t === 'y' ? '년' : '')) + '</span>'
       + '<button type="button" class="unk' + (unk ? ' on' : '') + '" data-unk="' + k + '" aria-pressed="' + (unk ? 'true' : 'false') + '" aria-label="' + esc((label || aria) + ' ' + T.btn.unk) + '">' + esc(T.btn.unk) + '</button></div>'
-      + '<div class="fread">' + esc(unit === '만 원' && num != null ? pqwKor(num) : '') + '</div><div class="ferr" role="alert"></div></div>';
+      + '<div class="fread">' + esc(unit === '만 원' && num != null ? pqwKor(num) : '') + '</div><div class="ferr" role="alert">' + esc(errOf(k)) + '</div></div>';
   }
   function hText(k, label, aria, ph) {
-    var v = ST.a[k], at = ' class="in" id="' + fid(k) + '" data-k="' + k + '" maxlength="200" autocomplete="off"' + (label ? '' : ' aria-label="' + esc(aria) + '"') + (ph ? ' placeholder="' + esc(ph) + '"' : '');
+    var v = raw(k) !== undefined ? raw(k) : ST.a[k], at = ' class="in' + (errOf(k) ? ' bad' : '') + '" id="' + fid(k) + '" data-k="' + k + '" maxlength="200" autocomplete="off"' + (label ? '' : ' aria-label="' + esc(aria) + '"') + (ph ? ' placeholder="' + esc(ph) + '"' : '');
     return '<div class="f" data-f="' + k + '">' + (label ? '<label class="fl" for="' + fid(k) + '">' + esc(label) + '</label>' : '')
-      + (PQW_LONG.indexOf(k) >= 0 ? '<textarea rows="3"' + at + '>' + esc(v == null ? '' : v) + '</textarea>' : '<input type="text"' + at + ' value="' + esc(v == null ? '' : v) + '">') + '</div>';
+      + (PQW_LONG.indexOf(k) >= 0 ? '<textarea rows="3"' + at + '>' + esc(v == null ? '' : v) + '</textarea>' : '<input type="text"' + at + ' value="' + esc(v == null ? '' : v) + '">') + '<div class="ferr" role="alert">' + esc(errOf(k)) + '</div></div>';
   }
   function hChips(k, label, opts, multi, aria) {
     var v = ST.a[k];
@@ -475,13 +583,13 @@ function pqwKor(n) {
     };
     if (simple) return '<div class="tbl">' + R.map(function (r) { return '<div class="trow"><div class="trl">' + esc(rowName(r)) + '</div>' + C.map(function (c) { return cell(r, c, C.length > 1 ? c[1] : ''); }).join('') + '</div>'; }).join('') + '</div>';
     return hints(['rows']) + R.map(function (r) {
-      var has = rowHas(q, r, C);
-      return '<details class="rowc" data-row="' + q + '.' + r[0] + '"' + (has ? ' open' : '') + '><summary><span class="rl">' + esc(rowName(r)) + '</span><span class="rs' + (has ? ' on' : '') + '">' + (has ? ST_TXT.ans : ST_TXT.blank) + '</span></summary><div class="rb">'
+      var fx = fixIn(q + '.' + r[0]), has = fx || rowHas(q, r, C);
+      return '<details class="rowc" data-row="' + q + '.' + r[0] + '"' + (has ? ' open' : '') + '><summary><span class="rl">' + esc(rowName(r)) + '</span><span class="rs' + (fx ? ' fix' : has ? ' on' : '') + '">' + (fx ? ST_TXT.fix : has ? ST_TXT.ans : ST_TXT.blank) + '</span></summary><div class="rb">'
         + C.map(function (c) { return cell(r, c, c[1]); }).join('') + '</div></details>';
     }).join('');
   }
   function hQ(Q, S) {
-    var q = Q[0], isNa = !!ST.na[q], st = S.byQ[q], h = '';
+    var q = Q[0], isNa = !!ST.na[q], st = qSt(S, q), h = '';
     h += '<section class="q' + (isNa ? ' isna' : '') + '" data-q="' + q + '" aria-labelledby="t-' + q + '"><div class="qh"><span class="qn">' + q + '</span><h3 id="t-' + q + '">' + esc(Q[1]) + '</h3><span class="st ' + st + '">' + ST_TXT[st] + '</span></div><div class="qb">';
     Q[2].forEach(function (f) {
       var k = q + '.' + f[0];
@@ -510,21 +618,21 @@ function pqwKor(n) {
     var S = prepqStat(ST), D = PREPQ_DEF.filter(function (x) { return x[0] === sec; })[0], sna = !!ST.na[sec];
     var h = '<div class="page' + (sna ? ' secna' : '') + '" data-sec="' + sec + '"><h2 tabindex="-1"><span class="sn">' + sec + '</span>' + esc(D[1]) + '</h2>'
       + (PQW_LEAD[sec] || []).map(function (s) { return '<p class="lead">' + esc(s) + '</p>'; }).join('');
-    if (PQW_SEC_NA.indexOf(sec) >= 0) h += '<button type="button" class="na-btn secna' + (sna ? ' on' : '') + '" data-na="' + sec + '" aria-pressed="' + (sna ? 'true' : 'false') + '">' + esc(T.btn.secNa) + '</button>';
+    if (PQW_SEC_NA.indexOf(sec) >= 0) h += '<button type="button" class="na-btn secna' + (sna ? ' on' : '') + '" data-na="' + sec + '" aria-pressed="' + (sna ? 'true' : 'false') + '">' + esc(T.btn.secNa) + '</button><div class="nanote">' + hints(['naOn', 'naOff']) + '</div>';
     return h + D[2].map(function (Q) { return hQ(Q, S); }).join('') + '</div>';
   }
   function hDocs() {
     return '<h2 tabindex="-1"><span class="sn">12</span>' + esc(T.head.docs) + '</h2><div class="sec">' + hints(['doc1', 'doc2', 'doc3', 'doc4']) + '</div><div class="sec">'
-      + PREPQ_DOCS.map(function (d) { return '<label class="doc"><input type="checkbox" data-doc="' + d[0] + '"' + (ST.docs[d[0]] ? ' checked' : '') + '><span><span class="doc-t">' + esc(d[1]) + '</span><br><span class="doc-w">받는 곳 · ' + esc(PQW_DOCWHERE[d[0]] || '') + '</span></span></label>'; }).join('') + '</div>';
+      + PREPQ_DOCS.map(function (d) { return '<label class="doc"><input type="checkbox" data-doc="' + d[0] + '"' + (ST.docs[d[0]] ? ' checked' : '') + '><span><span class="doc-t">' + esc(d[1]) + '</span><br><span class="doc-w">찾는 곳 · ' + esc(PQW_DOCWHERE[d[0]] || '') + '</span></span></label>'; }).join('') + '</div>';
   }
   function hSend() {
-    var as = ST.as || {}, asF = function (k, lab) { return '<div class="f"><label class="fl" for="as-' + k + '">' + lab + '</label><div class="fr"><input type="text" inputmode="decimal" autocomplete="off" class="in num" id="as-' + k + '" data-as="' + k + '" value="' + esc(as[k] == null ? '' : as[k]) + '"><span class="unit">%</span></div><div class="ferr" role="alert"></div></div>'; };
+    var as = ST.as || {}, asF = function (k, lab) { return '<div class="f"><label class="fl" for="as-' + k + '">' + lab + '</label><div class="fr"><input type="text" inputmode="decimal" autocomplete="off" class="in num' + (errOf('as.' + k) ? ' bad' : '') + '" id="as-' + k + '" data-as="' + k + '" value="' + esc(raw('as.' + k) !== undefined ? raw('as.' + k) : as[k] == null ? '' : as[k]) + '"><span class="unit">%</span></div><div class="ferr" role="alert">' + (errOf('as.' + k) ? esc(T.msg.ePct) : '') + '</div></div>'; };
     return '<h2 tabindex="-1">' + esc(T.head.send) + '</h2>'
       + '<div class="sec"><div class="stats" id="stats"></div><div id="blanks"></div></div>'
       + '<div class="sec"><h3>' + esc(T.head.sec) + '</h3><div class="gos" id="secs"></div></div>'
       + '<div class="sec"><div class="f"><label class="fl" for="d-asOf">작성일</label><input type="date" class="in" id="d-asOf" data-d="asOf" value="' + esc(ST.asOf) + '">' + hints(['asOf']) + '</div>'
       + '<div class="f"><label class="fl" for="d-meet">미팅 예정일</label><input type="date" class="in" id="d-meet" data-d="meet" value="' + esc(ST.meet) + '"></div>'
-      + '<details class="more"><summary>' + esc(T.head.as) + '</summary>' + hints(['as1', 'as2']) + asF('inf', '물가 상승률') + asF('ret', '은퇴 뒤 운용 수익률') + asF('pre', '은퇴 전 운용 수익률') + '</details></div>'
+      + '<details class="more"' + (['inf', 'ret', 'pre'].some(function (k) { return errOf('as.' + k); }) ? ' open' : '') + '><summary>' + esc(T.head.as) + '</summary>' + hints(['as1', 'as2']) + asF('inf', '물가 상승률') + asF('ret', '은퇴 뒤 운용 수익률') + asF('pre', '은퇴 전 운용 수익률') + '</details></div>'
       + '<div class="sec"><h3>' + esc(T.head.out) + '</h3><ol class="how"><li>' + esc(T.hint.copy1) + '</li><li>' + esc(T.hint.copy2) + '</li></ol>'
       + '<button type="button" class="btn pri" data-act="copy">' + esc(T.btn.copy) + '</button><button type="button" class="btn" data-act="file">' + esc(T.btn.file) + '</button>'
       + (navigator.share ? '<button type="button" class="btn" data-act="share">' + esc(T.btn.share) + '</button>' : '')
@@ -535,10 +643,11 @@ function pqwKor(n) {
   function refreshSend() {
     var S = prepqStat(ST), el = function (id) { return document.getElementById(id); }; if (!el('stats')) return;
     el('stats').innerHTML = [[ST_TXT.ans, S.ans], [ST_TXT.unk, S.unk], [ST_TXT.na, S.na], [ST_TXT.blank, S.blank]].map(function (x) { return '<div class="stat"><b>' + x[1] + '</b><span>' + x[0] + '</span></div>'; }).join('');
-    var bl = pqwBlank(ST), any = pqwHasAny(ST);
-    el('blanks').innerHTML = !any ? '<p class="hint">' + esc(T.msg.eEmpty) + '</p>'
-      : bl.length ? '<p class="hint">' + esc(T.head.blank) + ' ' + bl.length + '개입니다.</p>' + hints(['go', 'blankOk']) + '<div class="gos">' + bl.map(function (q) { return '<button type="button" class="go" data-go="' + q + '" aria-label="' + esc(q + ' ' + X.q[q].title) + '">' + q + '</button>'; }).join('') + '</div>'
-      : '<p class="hint">' + esc(T.msg.allDone) + '</p>';
+    var fx = pqwBad(ST).map(function (k) { return X.key[k].q; }).filter(function (q, i, A) { return A.indexOf(q) === i; }), bl = pqwBlank(ST).filter(function (q) { return fx.indexOf(q) < 0; }), any = pqwHasAny(ST);
+    var gos = function (A) { return '<div class="gos">' + A.map(function (q) { return '<button type="button" class="go" data-go="' + q + '" aria-label="' + esc(q + ' ' + X.q[q].title) + '">' + q + '</button>'; }).join('') + '</div>'; };
+    el('blanks').innerHTML = (fx.length ? '<p class="ferr">' + esc(T.head.fix) + ' ' + pqwBad(ST).length + '개입니다.</p>' + hints(['fix', 'fixNo', 'go']) + gos(fx) : '') + (fx.length && !any && !bl.length ? '' : !any ? '<p class="hint">' + esc(T.msg.eEmpty) + '</p>'
+      : bl.length ? '<p class="hint">' + esc(T.head.blank) + ' ' + bl.length + '개입니다.</p>' + hints(['go', 'blankOk']) + gos(bl)
+      : fx.length ? '' : '<p class="hint">' + esc(T.msg.allDone) + '</p>');
     el('secs').innerHTML = PREPQ_DEF.map(function (D) { var b = S.bySec[D[0]] || { ans: 0, total: 0 }; return '<button type="button" class="go wide" data-page="' + D[0] + '">' + esc(D[0] + ' ' + D[1]) + '<span>' + (ST.na[D[0]] ? ST_TXT.na : b.ans + '/' + b.total) + '</span></button>'; }).join('')
       + '<button type="button" class="go wide" data-page="docs">12 ' + esc(T.head.docs) + '<span>' + S.docs + '/' + PREPQ_DOCS.length + '</span></button>';
     el('out').value = pqwText(ST, today());
@@ -549,52 +658,82 @@ function pqwKor(n) {
     document.getElementById('prog-label').textContent = (PAGE + 1) + '/' + PAGES.length + '쪽 · 적은 문항 ' + (S.total - S.blank) + '/' + S.total;
     document.getElementById('prog-fill').style.width = Math.round((PAGE + 1) / PAGES.length * 100) + '%';
   }
-  function render(focusQ) {
-    var p = PAGES[PAGE];
+  function render(focusQ, keep) {
+    var p = PAGES[PAGE], y0 = window.pageYOffset, act = keep && document.activeElement ? document.activeElement.id : '';
     view.innerHTML = p === 'start' ? hStart() : p === 'docs' ? hDocs() : p === 'send' ? hSend() : hSec(p);
     if (p === 'send') refreshSend();
     bPrev.textContent = T.btn.prev; bPrev.hidden = PAGE === 0;
     bNext.textContent = PAGE === 0 ? T.btn.start : T.btn.next; bNext.hidden = PAGE === PAGES.length - 1 || (PAGE === 0 && !!DRAFT);
     paintProg();
+    if (keep) { window.scrollTo(0, y0); var ae = act && document.getElementById(act); if (ae) try { ae.focus({ preventScroll: true }); } catch (_) {} return; }
     var q = focusQ ? view.querySelector('.q[data-q="' + focusQ + '"]') : null;
-    if (q) { q.scrollIntoView({ block: 'start' }); window.scrollBy(0, -120); q.classList.add('flash'); setTimeout(function () { q.classList.remove('flash'); }, 1600); var fi = q.querySelector('input,textarea,button.chip'); if (fi) try { fi.focus({ preventScroll: true }); } catch (_) {} }
+    if (q) { q.scrollIntoView({ block: 'start' }); window.scrollBy(0, -120); q.classList.add('flash'); setTimeout(function () { q.classList.remove('flash'); }, 1600); var fi = q.querySelector('.in.bad') || q.querySelector('input,textarea,button.chip'); if (fi) try { fi.focus({ preventScroll: true }); } catch (_) {} }
     else { window.scrollTo(0, 0); var h = view.querySelector('h2'); if (h) try { h.focus({ preventScroll: true }); } catch (_) {} }
   }
-  function go(n, focusQ) { PAGE = Math.max(0, Math.min(PAGES.length - 1, n)); render(focusQ); save(true); }
+  function go(n, focusQ) { PASSED = ''; PAGE = Math.max(0, Math.min(PAGES.length - 1, n)); render(focusQ); save(true); }
 
-  /* ── 임시 저장 — 이 기기 안(localStorage)에만 ── */
+  /* ── 임시 저장 — 이 기기 안(localStorage)에만. SEEN = 이 창이 마지막으로 읽거나 쓴 글 ──
+     저장된 글이 SEEN 과 다르면 다른 창이 바꾼 것이다 → 덮지 않고 합친다. 시작 쪽에서 「이어서 쓰기」를 고르기 전에는 쓰지도 지우지도 않는다 */
+  function sync(now) {
+    if (now === SEEN) return;
+    if (DRAFT || (PAGE === 0 && !pqwKept(ST))) { DRAFT = pqwDraftIn(now); SEEN = now; if (PAGE === 0) render(null, true); return; }
+    var was = pqwDraftOut(ST, 0), b = pqwDraftIn(SEEN), t = pqwDraftIn(now);
+    ST = pqwMerge(b && b.st, ST, t && t.st); SEEN = now;
+    if (pqwDraftOut(ST, 0) !== was) { render(null, true); toast(T.msg.other); }
+  }
+  function store(fn) { try { fn(); } catch (_) { if (!storeBad) { storeBad = true; toast(T.msg.eStore); } } }
+  function look() { store(function () { sync(localStorage.getItem(PQW_DRAFT)); }); }
   function save(now) {
     clearTimeout(saveT);
-    var run = function () {
-      try { if (pqwHasAny(ST)) localStorage.setItem(PQW_DRAFT, pqwDraftOut(ST, PAGE)); else localStorage.removeItem(PQW_DRAFT); }
-      catch (_) { if (!storeBad) { storeBad = true; toast(T.msg.eStore); } }
-    };
+    var run = function () { store(function () {
+      sync(localStorage.getItem(PQW_DRAFT)); if (DRAFT) return;
+      if (!pqwKept(ST)) { if (SEEN !== null) { localStorage.removeItem(PQW_DRAFT); SEEN = null; } return; }
+      var s = pqwDraftOut(ST, PAGE); if (s !== SEEN) { localStorage.setItem(PQW_DRAFT, s); SEEN = s; }
+    }); };
     if (now) run(); else saveT = setTimeout(run, 400);
   }
-  function after(q, el) {
-    var S = prepqStat(ST);
-    if (q) { var b = view.querySelector('.q[data-q="' + q + '"] .st'); if (b && S.byQ[q]) { b.className = 'st ' + S.byQ[q]; b.textContent = ST_TXT[S.byQ[q]]; } }
+  function wipe() { clearTimeout(saveT); ST = pqwNew(); DRAFT = null; store(function () { localStorage.removeItem(PQW_DRAFT); }); SEEN = null; }
+  /* 배지 · 「해당 없음」 표시를 상태에 맞춘다. typing = 적는 중(고칠 칸 표시는 칸을 떠날 때 한다) */
+  function paintNa(typing) {
+    var S = prepqStat(ST), pg = view.querySelector('.page'); if (!pg) return;
+    pg.classList.toggle('secna', !!ST.na[pg.dataset.sec]);
+    [].forEach.call(view.querySelectorAll('.q'), function (c) { var q = c.dataset.q, s = typing ? S.byQ[q] : qSt(S, q), b = c.querySelector('.st'); c.classList.toggle('isna', !!ST.na[q]); b.className = 'st ' + s; b.textContent = ST_TXT[s]; });
+    [].forEach.call(view.querySelectorAll('[data-na]'), function (b) { var on = !!ST.na[b.dataset.na]; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  }
+  function after(k, el, typing) {
+    if (k && pqwFree(ST, k)) toast(T.msg.naFree);
+    paintNa(typing);
     var row = el && el.closest ? el.closest('details.rowc') : null;
-    if (row) { var has = Object.keys(ST.a).some(function (k) { return k.indexOf(row.dataset.row + '.') === 0; }), rs = row.querySelector('.rs'); rs.className = 'rs' + (has ? ' on' : ''); rs.textContent = has ? ST_TXT.ans : ST_TXT.blank; }
+    if (row) { var pre = row.dataset.row, fx = !typing && fixIn(pre), has = fx || Object.keys(ST.a).some(function (x) { return x.indexOf(pre + '.') === 0; }), rs = row.querySelector('.rs'); rs.className = 'rs' + (fx ? ' fix' : has ? ' on' : ''); rs.textContent = fx ? ST_TXT.fix : has ? ST_TXT.ans : ST_TXT.blank; }
     paintProg(); save();
   }
   function setErr(box, msg) { var e = box ? box.querySelector('.ferr') : null; if (e) e.textContent = msg || ''; }
 
+  /* 적는 동안에는 읽힌 값만 보이고, 칸을 떠날 때(change) 읽은 꼴로 바꿔 적거나 고칠 길을 알린다 */
+  function typed(t, done) {
+    var k = t.dataset.k, box = t.closest('.f'), r = pqwSet(ST, k, t.value), ok = r === 'ok', v = ST.a[k];
+    if (ok || done) { setErr(box, ok ? '' : ERR[r]); t.classList.toggle('bad', !ok); }
+    if (done && r === 'id') t.value = '';
+    if (done && ok) t.value = v == null || v === '?' ? '' : v;
+    var u = box.querySelector('.unk'); if (u) { var on = v === '?'; u.classList.toggle('on', on); u.setAttribute('aria-pressed', on ? 'true' : 'false'); t.placeholder = on ? T.btn.unk : ''; }
+    var fr = box.querySelector('.fread'); if (fr) fr.textContent = (typeof v === 'number' && pqwUnit(k) === '만 원') ? pqwKor(v) : '';
+    after(k, t, !done);
+  }
+  function typedAs(t, done) {
+    var r = pqwAs(ST, t.dataset.as, t.value), ok = r === 'ok', v = ST.as[t.dataset.as];
+    if (ok || done) { setErr(t.closest('.f'), ok ? '' : T.msg.ePct); t.classList.toggle('bad', !ok); }
+    if (done && ok) t.value = v == null ? '' : v;
+    refreshSend(); save();
+  }
   view.addEventListener('input', function (e) {
     var t = e.target, d = t.dataset; if (!d) return;
-    if (d.k) {
-      var k = d.k, def = X.key[k], box = t.closest('.f'), r = pqwSet(ST, k, t.value);
-      setErr(box, r === 'ok' ? '' : r === 'year' ? T.msg.eYear : T.msg.eNum); t.classList.toggle('bad', r !== 'ok');
-      var u = box.querySelector('.unk'); if (u) { var on = ST.a[k] === '?'; u.classList.toggle('on', on); u.setAttribute('aria-pressed', on ? 'true' : 'false'); if (!on) t.placeholder = ''; }
-      var fr = box.querySelector('.fread'); if (fr) fr.textContent = (typeof ST.a[k] === 'number' && (box.querySelector('.unit') || {}).textContent === '만 원') ? pqwKor(ST.a[k]) : '';
-      after(def.q, t);
-    } else if (d.as) {
-      var r2 = pqwAs(ST, d.as, t.value); setErr(t.closest('.f'), r2 === 'ok' ? '' : T.msg.ePct); t.classList.toggle('bad', r2 !== 'ok'); refreshSend(); save();
-    } else if (d.d) { pqwDate(ST, d.d, t.value); refreshSend(); save(); }
+    if (d.k) typed(t, false); else if (d.as) typedAs(t, false);
+    else if (d.d) { pqwDate(ST, d.d, t.value); refreshSend(); save(); }
   });
   view.addEventListener('change', function (e) {
     var t = e.target, d = t.dataset; if (!d) return;
-    if (d.doc) { pqwDoc(ST, d.doc, t.checked ? true : false); paintProg(); save(); }
+    if (d.k) typed(t, true); else if (d.as) typedAs(t, true);
+    else if (d.doc) { pqwDoc(ST, d.doc, t.checked ? true : false); paintProg(); save(); }
     else if (d.d) { pqwDate(ST, d.d, t.value); refreshSend(); save(); }
   });
   view.addEventListener('click', function (e) {
@@ -604,34 +743,38 @@ function pqwKor(n) {
       var k = d.unk, on = ST.a[k] !== '?', inp = box.querySelector('input'); pqwUnk(ST, k, on);
       if (on) { inp.value = ''; inp.classList.remove('bad'); setErr(box, ''); var fr = box.querySelector('.fread'); if (fr) fr.textContent = ''; }
       inp.placeholder = on ? T.btn.unk : ''; t.classList.toggle('on', on); t.setAttribute('aria-pressed', on ? 'true' : 'false');
-      return after(X.key[k].q, t);
+      return after(k, t);
     }
     if (d.c) {
       var kc = d.c, def = X.key[kc], r = pqwPick(ST, kc, d.v), v = ST.a[kc];
       setErr(box, r === 'full' ? T.msg.ePick : '');
       [].forEach.call(t.parentNode.querySelectorAll('.chip'), function (b) { var i = +b.dataset.v, o = def.t === 'm' ? (Array.isArray(v) && v.indexOf(i) >= 0) : v === i; b.classList.toggle('on', o); b.setAttribute('aria-pressed', o ? 'true' : 'false'); });
-      return after(def.q, t);
+      return after(kc, t);
     }
     if (d.na) {
-      var q = d.na, onNa = !ST.na[q]; pqwNa(ST, q, onNa);
-      t.classList.toggle('on', onNa); t.setAttribute('aria-pressed', onNa ? 'true' : 'false');
-      if (X.sec[q]) { var pg = view.querySelector('.page'); if (pg) pg.classList.toggle('secna', onNa); var S = prepqStat(ST); [].forEach.call(view.querySelectorAll('.q'), function (c) { var b = c.querySelector('.st'), s = S.byQ[c.dataset.q]; b.className = 'st ' + s; b.textContent = ST_TXT[s]; }); paintProg(); return save(); }
-      var card = t.closest('.q'); if (card) card.classList.toggle('isna', onNa);
-      return after(q, t);
+      pqwNa(ST, d.na, !ST.na[d.na]); return after('', t);
     }
     if (d.go) { var sec = X.q[d.go].sec; return go(PAGES.indexOf(sec), d.go); }
     if (d.page) return go(PAGES.indexOf(d.page));
-    if (d.act === 'resume') { if (DRAFT) { ST = DRAFT.st; var pg2 = DRAFT.page; DRAFT = null; toast(T.msg.okResume); go(pg2 > 0 && pg2 < PAGES.length ? pg2 : 1); } return; }
-    if (d.act === 'fresh') { DRAFT = null; ST = pqwNew(); try { localStorage.removeItem(PQW_DRAFT); } catch (_) {} return go(1); }
+    if (d.act === 'resume') { look(); if (DRAFT) { ST = DRAFT.st; var pg2 = DRAFT.page; DRAFT = null; toast(T.msg.okResume); go(pg2 > 0 && pg2 < PAGES.length ? pg2 : 1); } return; }
+    if (d.act === 'fresh') { if (window.confirm(T.msg.askFresh)) { wipe(); go(1); } return; }
     if (d.act === 'copy') return doCopy();
     if (d.act === 'file') return doFile();
     if (d.act === 'share') return doShare();
-    if (d.act === 'erase') { if (window.confirm(T.msg.askErase)) { ST = pqwNew(); DRAFT = null; try { localStorage.removeItem(PQW_DRAFT); } catch (_) {} toast(T.msg.okErase); go(0); } return; }
+    if (d.act === 'erase') { if (window.confirm(T.msg.askErase)) { wipe(); toast(T.msg.okErase); go(0); } return; }
   });
   bPrev.addEventListener('click', function () { go(PAGE - 1); });
-  bNext.addEventListener('click', function () { go(PAGE + 1); });
+  /* 고칠 칸이 있으면 한 번 멈춰 그 칸을 보인다. 그대로 한 번 더 누르면 넘어간다 */
+  bNext.addEventListener('click', function () {
+    var ks = X.sec[PAGES[PAGE]] ? pqwBad(ST, PAGES[PAGE]) : [], bad = ks.length ? document.getElementById(fid(ks[0])) : null, sig = ks.map(function (k) { return k + ST.bad[k]; }).join('|');
+    if (!bad || PASSED === sig) return go(PAGE + 1);
+    PASSED = sig; var dt = bad.closest('details'); if (dt) dt.open = true;
+    bad.scrollIntoView({ block: 'center' }); try { bad.focus({ preventScroll: true }); } catch (_) {} toast(T.msg.stop);
+  });
   window.addEventListener('pagehide', function () { save(true); });
-  document.addEventListener('visibilitychange', function () { if (document.hidden) save(true); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) look(); });
+  window.addEventListener('storage', function (e) { if (e.key === null || e.key === PQW_DRAFT) look(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) save(true); else look(); });
 
   /* ── 내보내기 — 복사 · 파일 · 공유(기기의 공유 창). 이 쪽이 스스로 보내는 곳은 없다 ── */
   function say(msg, bad) { var e = document.getElementById('say'); if (e) { e.textContent = msg; e.className = 'say' + (bad ? ' bad' : ''); } toast(msg); }
@@ -659,7 +802,7 @@ function pqwKor(n) {
   }
 
   /* ── 시작 ── */
-  try { DRAFT = pqwDraftIn(localStorage.getItem(PQW_DRAFT)); } catch (_) { DRAFT = null; }
+  try { SEEN = localStorage.getItem(PQW_DRAFT); DRAFT = pqwDraftIn(SEEN); } catch (_) { DRAFT = null; }
   render();
 })();
 </script>
