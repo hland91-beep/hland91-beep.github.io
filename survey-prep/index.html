@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<!-- 밖으로 나가는 길을 브라우저가 막는다: 전송·외부 글꼴·외부 그림·양식 제출 0. 답은 이 기기에서 글·파일로만 나간다 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>준비 질문서</title>
+<style>
+  :root{
+    --p:#008C8C; --p-d:#005f60; --p-l:#e3f3f3;
+    --ok:#11663a; --ok-l:#e8f6ee; --warn:#7a5e07; --warn-l:#fff8dd; --err:#b3261e;
+    --g:#5f5d58; --line:#d9d6cf; --bg:#F8F7F4; --ink:#1A1A1A;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html{-webkit-text-size-adjust:100%;}
+  body{font-family:-apple-system,'Pretendard','Malgun Gothic','Noto Sans KR',sans-serif;margin:0;background:var(--bg);color:var(--ink);line-height:1.6;font-size:18px;word-break:keep-all;}
+  button,input,textarea{font-family:inherit;}
+  :focus-visible{outline:3px solid #f0a500;outline-offset:2px;}
+
+  .top{position:sticky;top:0;z-index:20;}
+  header{background:var(--p-d);color:#fff;padding:12px 18px;text-align:center;}
+  header h1{font-size:20px;margin:0;font-weight:800;}
+  .prog{background:#fff;border-bottom:1px solid var(--line);padding:10px 16px 12px;}
+  .prog-label{font-size:16px;font-weight:700;color:var(--p-d);margin-bottom:6px;}
+  .prog-bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden;}
+  .prog-fill{height:100%;background:var(--p);border-radius:5px;transition:width .2s;}
+
+  .wrap{max-width:620px;margin:0 auto;padding:16px 14px 150px;}
+  .sec{background:#fff;border-radius:14px;padding:18px 16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(26,26,26,.06);}
+  h2{font-size:24px;font-weight:800;color:var(--p-d);margin:4px 2px 8px;line-height:1.35;}
+  h2 .sn{display:inline-block;min-width:36px;text-align:center;background:var(--p-d);color:#fff;border-radius:8px;padding:0 8px;margin-right:8px;}
+  h3{font-size:20px;font-weight:800;margin:0;line-height:1.4;}
+  .lead{font-size:17px;color:var(--g);margin:0 2px 2px;}
+  .hint{font-size:16px;color:var(--g);margin:6px 0 0;}
+  ol.how{margin:8px 0 0;padding-left:26px;font-size:18px;}
+  ol.how li{margin:6px 0;}
+
+  .q{background:#fff;border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 1px 4px rgba(26,26,26,.06);border:2px solid transparent;}
+  .q.flash{border-color:#f0a500;}
+  .qh{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;}
+  .qn{flex:0 0 auto;font-size:16px;font-weight:800;color:var(--p-d);background:var(--p-l);border-radius:8px;padding:2px 8px;margin-top:2px;}
+  .qh h3{flex:1;}
+  .st{flex:0 0 auto;font-size:15px;font-weight:700;border-radius:999px;padding:2px 10px;margin-top:3px;border:1px solid var(--line);color:var(--g);background:#faf9f6;}
+  .st.ans{background:var(--ok-l);border-color:#9fd8b5;color:var(--ok);}
+  .st.unk{background:var(--warn-l);border-color:#f0d9a8;color:var(--warn);}
+  .st.na{background:#eee;border-color:#ccc;color:#444;}
+  .q.isna .qb,.page.secna .q .qb{opacity:.4;}
+  .nanote{display:none;}
+  .q.isna .nanote{display:block;}
+
+  .f{margin:14px 0 0;}
+  .f:first-child{margin-top:0;}
+  .fl{display:block;font-size:17px;font-weight:700;margin-bottom:6px;}
+  .fr{display:flex;align-items:center;gap:8px;}
+  .in{width:100%;min-width:0;padding:13px 12px;border:2px solid #8a8780;border-radius:11px;font-size:20px;background:#fff;color:var(--ink);min-height:54px;}
+  .in.num{text-align:right;flex:1 1 auto;}
+  .in:focus{outline:none;border-color:var(--p);box-shadow:0 0 0 3px rgba(0,140,140,.2);}
+  .in.bad{border-color:var(--err);}
+  textarea.in{min-height:110px;resize:vertical;line-height:1.5;}
+  .unit{flex:0 0 auto;font-size:17px;color:var(--g);min-width:34px;}
+  .unk{flex:0 0 auto;min-width:68px;min-height:54px;padding:0 12px;border:2px solid var(--line);border-radius:11px;background:#fff;font-size:17px;font-weight:700;color:var(--g);cursor:pointer;}
+  .unk.on{border-color:#c79a12;background:var(--warn-l);color:var(--warn);}
+  .fread{font-size:16px;color:var(--p-d);font-weight:700;text-align:right;margin-top:4px;min-height:0;}
+  .ferr{font-size:16px;color:var(--err);font-weight:700;margin-top:4px;}
+  .ferr:empty,.fread:empty{display:none;}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{flex:1 1 44%;min-height:54px;padding:10px 10px;border:2px solid var(--line);border-radius:11px;background:#fff;font-size:17px;font-weight:700;color:#3a3833;cursor:pointer;text-align:center;line-height:1.35;}
+  .chip.on{border-color:var(--p);background:var(--p-l);color:var(--p-d);box-shadow:0 0 0 2px rgba(0,140,140,.18) inset;}
+
+  .trow{border-top:1px solid var(--line);padding:12px 0;}
+  .trow:first-child{border-top:none;padding-top:0;}
+  .trl{font-size:18px;font-weight:800;margin-bottom:6px;}
+  .trow .f{margin-top:8px;}
+  details.rowc{border:2px solid var(--line);border-radius:12px;margin-top:10px;background:#fff;}
+  details.rowc[open]{border-color:var(--p);}
+  details.rowc > summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 14px;font-size:18px;font-weight:800;min-height:56px;}
+  details.rowc > summary::-webkit-details-marker{display:none;}
+  .rs{flex:0 0 auto;font-size:15px;font-weight:700;border-radius:999px;padding:2px 10px;border:1px solid var(--line);color:var(--g);background:#faf9f6;}
+  .rs.on{background:var(--ok-l);border-color:#9fd8b5;color:var(--ok);}
+  .rb{padding:2px 14px 16px;}
+
+  .na-btn{display:block;width:100%;margin-top:14px;min-height:50px;padding:10px;border:2px dashed #8a8780;border-radius:11px;background:#fff;font-size:17px;font-weight:700;color:var(--g);cursor:pointer;}
+  .na-btn.on{border-style:solid;border-color:#555;background:#eee;color:#222;}
+  .na-btn.secna{margin:10px 0 0;}
+
+  .doc{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line);}
+  .doc:first-of-type{border-top:none;}
+  .doc input{flex:0 0 30px;width:30px;height:30px;margin-top:2px;accent-color:var(--p);}
+  .doc-t{font-size:18px;font-weight:700;}
+  .doc-w{font-size:16px;color:var(--g);}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;}
+  .stat{background:var(--p-l);border-radius:12px;padding:12px 4px;text-align:center;}
+  .stat b{display:block;font-size:28px;font-weight:900;color:var(--p-d);line-height:1.2;}
+  .stat span{font-size:15px;color:var(--p-d);font-weight:700;}
+  .gos{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+  .go{min-height:50px;min-width:70px;padding:8px 12px;border:2px solid var(--line);border-radius:11px;background:#fff;font-size:17px;font-weight:700;color:var(--p-d);cursor:pointer;}
+  .go.wide{flex:1 1 100%;display:flex;justify-content:space-between;align-items:center;text-align:left;}
+  .go.wide span{color:var(--g);font-weight:700;}
+  .btn{display:block;width:100%;min-height:58px;margin-top:10px;padding:12px;border-radius:12px;border:2px solid var(--p);background:#fff;color:var(--p-d);font-size:19px;font-weight:800;cursor:pointer;}
+  .btn.pri{background:var(--p-d);border-color:var(--p-d);color:#fff;}
+  .btn.ghost{border-color:var(--line);color:var(--g);}
+  .btn:disabled{opacity:.45;}
+  .say{font-size:17px;font-weight:700;color:var(--p-d);margin-top:10px;min-height:1.6em;}
+  .say.bad{color:var(--err);}
+  details.more{margin-top:14px;border-top:1px solid var(--line);padding-top:12px;}
+  details.more > summary{cursor:pointer;font-size:18px;font-weight:800;color:var(--p-d);min-height:44px;}
+  .out{width:100%;min-height:150px;margin-top:8px;padding:10px;border:2px solid var(--line);border-radius:10px;font-size:15px;font-family:monospace;background:#faf9f6;color:var(--ink);word-break:break-all;}
+  .resume{background:var(--warn-l);border:2px solid #e0b84a;border-radius:14px;padding:14px;margin-bottom:14px;}
+  .resume p{margin:0 0 4px;font-size:18px;font-weight:700;}
+
+  .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 14px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px rgba(26,26,26,.08);z-index:20;}
+  .bar .inner{max-width:620px;margin:0 auto;display:flex;gap:10px;}
+  .bar button{min-height:58px;border-radius:12px;font-size:19px;font-weight:800;cursor:pointer;}
+  .b-prev{flex:0 0 38%;background:#fff;border:2px solid #8a8780;color:#3a3833;}
+  .b-next{flex:1;background:var(--p-d);border:2px solid var(--p-d);color:#fff;}
+  .toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:#1f1e1c;color:#fff;font-size:17px;font-weight:700;border-radius:10px;padding:12px 16px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;width:max-content;max-width:92vw;text-align:center;}
+  .toast.on{opacity:.96;}
+  [hidden]{display:none !important;}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <header><h1>준비 질문서</h1></header>
+  <div class="prog">
+    <div class="prog-label" id="prog-label" aria-live="polite"></div>
+    <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0"></div></div>
+  </div>
+</div>
+
+<main class="wrap" id="view"></main>
+<noscript><div class="wrap"><div class="sec">이 쪽은 스크립트를 켜야 열립니다.</div></div></noscript>
+
+<div class="bar" id="bar">
+  <div class="inner">
+    <button type="button" class="b-prev" id="b-prev"></button>
+    <button type="button" class="b-next" id="b-next"></button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* 준비 질문서(웹) — 고객이 혼자 적는 44문항 · 서류 14가지. 답은 이 기기에서 글·파일로만 나간다(전송 0).
+   · 문항 정의·정규형([[PQDEF]])의 정본은 앱(base-store.html)이다. 이 쪽은 사본 — 여기서 고치지 않는다.
+     정본을 고친 뒤 python scripts/sync-survey-codecs.py 가 이 블록을 다시 채운다(시험 tests/prepqsurvey.test.mjs).
+   · 내는 답은 {"form":"prepq-web-1","prepQ":{…}} — 앱 준비 질문서 창의 「답 붙여넣기」가 그대로 받는다.
+   · 받지 않는 것: 이름 · 연락처 · 주민등록번호 · 계좌번호 · 건강 상태 · 동의서 · 투자자 정보. */
+/* [[PQDEF:start]] ── 문항 정의·정규형·문항 상태 — 웹 질문서(survey-prep/index.html)에 사본이 있다. 이 블록을 고치면 python scripts/sync-survey-codecs.py · 시험 tests/prepqsurvey.test.mjs */
+var PREPQ_VER = 1;
+var _PQ_YN = ['있음', '없음'], _PQ_WHO = ['본인', '배우자'], _PQ_HI = ['직장가입자', '지역가입자', '피부양자', '모름'];
+var PREPQ_DEF = [
+  ['1', '바라시는 노후', [
+    ['1-1', '은퇴하고 싶은 나이', [['self', '본인', 'n', '세'], ['sp', '배우자', 'n', '세'], ['st', '', 'c', ['이미 은퇴함', '아직 정하지 않음']]]],
+    ['1-2', '은퇴 뒤 한 달 생활비(오늘 물가)', [['hh', '기준', 'c', ['부부 둘', '혼자']], ['band', '', 'c', ['300만 원 미만', '300~500만 원', '500~700만 원', '700~1,000만 원', '1,000만 원 이상']], ['amt', '직접 적기', 'n', '만 원'], ['base', '그중 기본 생활비', 'n', '만 원']]],
+    ['1-3', '생활비를 준비할 나이', [['life', '', 'c', ['90세', '95세', '100세', '잘 모르겠음']]]],
+    ['1-4', '은퇴 뒤 일', [['work', '', 'c', ['완전히 쉼', '줄여서 계속 일함']], ['inc', '한 달', 'n', '만 원'], ['until', '몇 세까지', 'n', '세']]],
+    ['1-5', '큰돈이 들어오거나 나가는 계획', [['', '', 'T', { r: [['edu', '자녀 교육(유학 포함)'], ['wed', '자녀 결혼'], ['home', '집 구입·이사·고치기'], ['gift', '자녀에게 목돈 지원'], ['biz', '병원·사업 투자'], ['inh', '받을 예정인 상속·증여'], ['mat', '만기 보험금 등 들어올 돈'], ['etc', '기타']],
+      c: [['y', '언제(연도)', 'y'], ['amt', '금액', 'n', '만 원'], ['memo', '메모', 't']] }]]],
+    ['1-6', '가장 걱정되는 것(세 개까지)', [['w', '', 'm', ['노후 생활비가 모자랄까', '큰 병·간병비', '상속세·증여', '세금·건강보험료', '투자 손실', '자녀 지원', '부모님 부양', '병원·사업 정리나 승계'], 3]]],
+    ['1-7', '가장 먼저 알고 싶은 것', [['ask', '', 't']]]]],
+  ['2', '가족', [
+    ['2-1', '함께 설계할 가족', [['', '', 'T', { r: [['self', '본인'], ['sp', '배우자'], ['c1', '자녀 1'], ['c2', '자녀 2'], ['c3', '자녀 3'], ['par', '부모님']],
+      c: [['birth', '생년월일', 't'], ['job', '직업', 't'], ['inc', '소득', 'c', _PQ_YN], ['live', '함께 삶', 'c', ['예', '아니요']], ['memo', '메모', 't']] }]]],
+    ['2-2', '건강보험 가입', [['self', '본인', 'c', _PQ_HI], ['sp', '배우자', 'c', _PQ_HI]]],
+    ['2-3', '운전', [['drive', '', 'c', ['직접 운전함', '운전하지 않음']]]]]],
+  ['3', '소득과 지출', [
+    ['3-1', '한 달 소득', [['', '', 'T', { r: [['wage', '월급(근로소득)'], ['biz', '병원·사업 소득'], ['rent', '임대 소득'], ['fin', '이자·배당'], ['pen', '이미 받는 연금'], ['etc', '기타']],
+      c: [['self', '본인', 'n', '만 원'], ['sp', '배우자', 'n', '만 원']] }], ['basis', '적은 금액은', 'c', ['세전', '세후']]]],
+    ['3-2', '세금 신고', [['fin', '지난해 이자·배당 2,000만 원 초과', 'c', ['예', '아니요', '모름']], ['file', '종합소득세 신고', 'c', ['직접 함', '세무사가 함', '하지 않음']]]],
+    ['3-3', '한 달 지출', [['', '', 'T', { r: [['live', '생활비'], ['loan', '대출 원리금'], ['edu', '자녀 교육비'], ['ins', '보험료 합계'], ['save', '저축·투자'], ['par', '부모님 용돈'], ['etc', '기타']],
+      c: [['amt', '금액', 'n', '만 원']] }]]],
+    ['3-4', '바로 꺼내 쓰는 비상금', [['amt', '지금', 'n', '만 원'], ['mon', '생활비로 치면', 'c', ['3개월치 미만', '3~6개월치', '6개월치 이상']]]]]],
+  ['4', '병원·사업', [
+    ['4-1', '병원(사업) 기본', [['spec', '진료과(업종)', 't'], ['open', '개원 연도', 'y'], ['staff', '상시 직원', 'n', '명'], ['share', '건보 급여 비중', 'n', '%']]],
+    ['4-2', '지난해 숫자', [['rev', '매출', 'n', '만 원'], ['inc', '사업소득금액', 'n', '만 원']]],
+    ['4-3', '진료를 못 할 때 매달 나가는 돈', [['fixed', '고정비', 'n', '만 원'], ['loan', '개원대출 원리금', 'n', '만 원'], ['buf', '운영자금 여유', 'n', '개월']]],
+    ['4-4', '가입하신 것', [['ins', '', 'm', ['의료배상책임보험', '화재·시설배상책임보험', '산재보험(대표 본인)', '고용보험(대표 본인)', '노란우산공제', '모름']], ['noran', '노란우산공제 월', 'n', '만 원']]],
+    ['4-5', '진료(사업)의 앞날', [['stop', '멈추고 싶은 나이', 'n', '세'], ['plan', '', 'c', ['자녀가 이어받음', '다른 사람에게 넘김', '정리(폐업)', '아직 모름']]]]]],
+  ['5', '자산', [
+    ['5-1', '금융자산', [['', '', 'T', { r: [['cash', '예금·적금·CMA·RP'], ['kr', '국내 주식·펀드'], ['us', '해외 주식·ETF'], ['bond', '채권'], ['isa', 'ISA'], ['pen', '연금저축'], ['irp', '개인형 IRP'], ['ret', '퇴직연금(DC·DB)'], ['ins', '저축·연금보험'], ['noran', '노란우산공제'], ['fx', '달러·외화 예금'], ['trust', '신탁'], ['biz', '비상장 주식·지분·회원권']],
+      c: [['self', '본인', 'n', '만 원'], ['sp', '배우자', 'n', '만 원'], ['joint', '공동', 'n', '만 원'], ['share', '공동 중 내 몫', 'n', '%'], ['co', '금융회사', 't']] }]]],
+    ['5-2', '부동산', [['', '', 'T', { r: [['home', '사는 집'], ['house2', '그 밖의 주택'], ['shop', '상가·오피스텔'], ['clinic', '병원·사업장'], ['land', '토지'], ['abroad', '해외 부동산'], ['corp', '법인 명의']],
+      c: [['own', '명의·지분', 't'], ['y', '산 해', 'y'], ['val', '시세', 'n', '만 원'], ['loan', '대출 잔액', 'n', '만 원'], ['rent', '월 임대수입', 'n', '만 원'], ['memo', '메모', 't']] }],
+      ['homeKind', '사는 집은', 'c', ['자가', '전세', '월세']], ['clinicKind', '병원·사업장은', 'c', ['소유', '임차(보증금)']]]],
+    ['5-3', '노후 자금에 부동산을 쓸 생각', [['use', '', 'm', ['지금 집에서 계속 삶', '작은 집으로 옮겨 차액 활용', '투자 부동산 일부 매각', '주택연금', '아직 모르겠음']]]]]],
+  ['6', '부채', [
+    ['6-1', '대출과 보증', [['', '', 'T', { r: [['mort', '주택·부동산 담보대출'], ['biz', '병원·사업자 대출'], ['credit', '신용대출'], ['policy', '보험계약대출'], ['guar', '남을 위해 선 보증'], ['etc', '기타']],
+      c: [['co', '금융회사', 't'], ['bal', '잔액', 'n', '만 원'], ['rate', '금리', 'n', '%'], ['term', '만기·갚는 방식', 't']] }]]]]],
+  ['7', '연금', [
+    ['7-1', '국민연금', [['st', '', 'c', ['내는 중', '받는 중', '가입 안 함']], ['amt', '본인 예상(받는) 월액', 'n', '만 원'], ['spAmt', '배우자 예상(받는) 월액', 'n', '만 원'], ['scr', '', 'c', ['앱 화면 있음', '모름']], ['start', '처음 가입한 나이', 'n', '세'], ['end', '낼 나이', 'n', '세'], ['when', '받기 시작은', 'c', ['당겨 받기', '제때', '늦춰 받기', '모르겠음']]]],
+    ['7-2', '공무원·사학·군인연금', [['hire', '임용 연도', 'y'], ['retire', '퇴직(예정) 연도', 'y'], ['amt', '공단 예상(받는) 월액', 'n', '만 원'], ['kind', '종류', 'c', ['공무원', '사학', '군인']], ['on', '지금', 'c', ['아직 안 받음', '받는 중']]]],
+    ['7-3', '퇴직연금·퇴직금', [['who', '누구', 'c', _PQ_WHO], ['type', '', 'c', ['회사 DB형', '회사 DC형', '개인형 IRP만', '없음', '모름']], ['join', '입사 연도', 'y'], ['leave', '퇴직(예정) 연도', 'y'], ['amt', '예상 퇴직금', 'n', '만 원'], ['mid', '중간정산', 'c', ['받은 적 있음', '없음']]]],
+    ['7-4', '개인연금·연금보험', [['', '', 'T', { r: [['p1', '1'], ['p2', '2'], ['p3', '3'], ['p4', '4']],
+      c: [['name', '상품', 't'], ['who', '누구', 'c', _PQ_WHO], ['pay', '월 납입', 'n', '만 원'], ['end', '납입 끝(연·월)', 't'], ['start', '연금 시작 나이', 'n', '세'], ['recv', '받는 중이면 월 수령액', 'n', '만 원']] }]]],
+    ['7-5', '노후 연금을 받는 방식', [['how', '', 'c', ['평생 받기(종신)', '정해진 기간 동안 받기', '남은 돈은 가족에게(상속형)', '모르겠음']], ['age', '받기 시작하고 싶은 나이', 'n', '세']]],
+    ['7-6', '연금저축·IRP', [['yPen', '올해 넣은 돈 — 연금저축', 'n', '만 원'], ['yIrp', '올해 넣은 돈 — IRP', 'n', '만 원'], ['mPen', '매달 — 연금저축', 'n', '만 원'], ['mIrp', '매달 — IRP', 'n', '만 원'], ['first', '처음 만든 해', 'y'], ['spY', '배우자가 올해 넣은 돈(합친 금액)', 'n', '만 원'], ['more', '연말까지 더 넣을 생각', 'c', _PQ_YN], ['spPen', '배우자 — 연금저축', 'n', '만 원'], ['spIrp', '배우자 — IRP', 'n', '만 원']]]]],
+  ['8', '보험', [
+    ['8-1', '가입하신 보험 확인 방법', [['how', '', 'c', ['보장내용요약 PDF를 받아 드림', '상담 때 조회 동의서를 씀', '증권·앱 화면을 드림']]]],
+    ['8-2', '최근 2년 안에 바뀐 보험', [['none', '', 'c', ['없음', '있음']], ['', '', 'T', { r: [['x1', '1'], ['x2', '2'], ['x3', '3']],
+      c: [['co', '보험사', 't'], ['prod', '상품', 't'], ['kind', '구분', 'c', ['새로 듦', '해지', '감액']], ['when', '시기(연·월)', 't']] }]]],
+    ['8-3', '납입자나 계약자가 다른 계약', [['has', '', 'c', ['있음', '없음', '모름']], ['which', '어떤 계약', 't']]],
+    ['8-4', '사망보험금 수익자', [['ben', '', 'c', ['법정상속인', '따로 정함', '모름']], ['rel', '따로 정했다면 관계', 't']]],
+    ['8-5', '실손보험에 처음 든 해', [['year', '본인', 'y'], ['spYear', '배우자', 'y'], ['st', '', 'c', ['실손 없음', '모름']]]],
+    ['8-6', '해당하는 것', [['f', '', 'm', ['보험계약대출이 있음', '청구하지 않은 병원비가 있음', '보험료 내기가 부담됨', '곧 끝나거나 갱신되는 보험이 있음']]]],
+    ['8-7', '원하시는 보장 크기', [['death', '사망 때 남길 돈', 'n', '만 원'], ['cancer', '큰 병 진단 때 받을 돈', 'n', '만 원'], ['care', '치매·간병 대비', 'c', ['관심 있음', '이미 준비함', '관심 없음']]]]]],
+  ['9', '세금과 절세 계좌', [
+    ['9-1', 'ISA', [['has', '', 'c', _PQ_YN], ['y', '가입 연도', 'y'], ['m', '가입 월', 'n', '월'], ['type', '', 'c', ['일반형', '서민형', '모름']], ['after', '만기 뒤에는', 'c', ['연금계좌로 옮길 생각', '찾아 쓸 생각', '모르겠음']]]],
+    ['9-2', '지난 10년 안의 증여', [['has', '', 'c', _PQ_YN], ['sp', '배우자에게', 'n', '만 원'], ['kid', '자녀에게', 'n', '만 원'], ['filed', '증여세 신고', 'c', ['함', '안 함', '모름']]]],
+    ['9-3', '지역가입자 건강보험료', [['hi', '한 달', 'n', '만 원']]]]],
+  ['10', '상속·증여·법인', [
+    ['10-1', '상속 준비', [['prep', '', 'c', ['아직 생각 안 함', '관심 있음', '이미 계획 있음']]]],
+    ['10-2', '해당하는 것', [['f', '', 'm', ['유언장이 있음', '유언대용신탁이 있음', '상속·증여 상담을 받은 적 있음']]]],
+    ['10-3', '법인 대표이거나 주주', [['ceo', '', 'c', ['예', '아니요']], ['in', '취임 연도', 'y'], ['out', '퇴직 예정 연도', 'y'], ['pay', '연봉', 'n', '만 원'], ['rule', '정관의 임원 퇴직금 규정', 'c', ['있음', '없음', '모름']]]],
+    ['10-4', '앞으로 증여할 생각', [['plan', '', 't']]]]],
+  ['11', '운용에 대한 생각', [
+    ['11-1', '운용에서 가장 중요한 것', [['pri', '', 'c', ['원금 지키기', '꾸준한 이자·배당', '오래 두고 키우기']]]]]]
+];
+var PREPQ_DOCS = [['D1', '보험 보장내용요약 PDF'], ['D2', '최근 2년 안에 든 보험의 증권·계약 화면'], ['D3', '저축·연금보험 적립금·연금 예시표'], ['D4', '이미 받는 연금의 지급 내역'],
+  ['D5', '국민연금 예상연금액 화면(부부 각각)'], ['D6', '퇴직연금·IRP 잔고와 올해 납입액·예상 퇴직금'], ['D7', '연금저축 잔고와 올해 납입액'], ['D8', '증권 계좌별 잔고와 종목 화면'],
+  ['D9', '예금과 다른 금융기관 계좌 잔액'], ['D10', '부동산 등기·공시가격·시세·임대차 계약'], ['D11', '대출 잔액·금리 화면'], ['D12', '소득 자료와 건강보험료 고지서'],
+  ['D13', '예전 상속·증여 상담 리포트·증여세 신고서'], ['D14', '정관의 임원 퇴직금 규정·급여·재무제표']];
+var _PQ_SRC = { say: '말씀', doc: '서류', est: '추정' };
+
+/* 칸 색인 — 답 열쇠(문항.칸 · 표는 문항.행.열) → { t, o(선택지 수), mx(고를 개수), q } */
+var _pqIdx = null;
+function _pqIndex() {
+  if (_pqIdx) return _pqIdx;
+  var X = { key: Object.create(null), q: Object.create(null), sec: Object.create(null) };   // 🚨 원형 없는 객체 — 붙여넣은 글의 'constructor'·'toString' 열쇠가 색인에 걸리지 않게
+  PREPQ_DEF.forEach(function (S) {
+    X.sec[S[0]] = S[1];
+    S[2].forEach(function (Q) {
+      var keys = [];
+      Q[2].forEach(function (f) {
+        if (f[2] === 'T') {
+          f[3].r.forEach(function (r) { f[3].c.forEach(function (c) { var k = Q[0] + '.' + r[0] + '.' + c[0]; X.key[k] = { t: c[2], o: c[2] === 'c' ? c[3].length : 0, q: Q[0] }; keys.push(k); }); });
+        } else { var k = Q[0] + '.' + f[0]; X.key[k] = { t: f[2], o: (f[2] === 'c' || f[2] === 'm') ? f[3].length : 0, mx: f[4] || 0, q: Q[0] }; keys.push(k); }
+      });
+      X.q[Q[0]] = { sec: S[0], title: Q[1], keys: keys };
+    });
+  });
+  _pqIdx = X; return X;
+}
+function _pqYMD(s) { s = String(s == null ? '' : s).trim(); return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : ''; }
+/* 받은 객체를 정규형으로 — 모르는 열쇠·틀린 형은 버린다(붙여넣은 JSON 이 그대로 화면·저장본에 서지 않게). 아무것도 아니면 null */
+function prepqClean(o) {
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
+  if (o.prepQ && typeof o.prepQ === 'object') o = o.prepQ;
+  var X = _pqIndex(), out = { v: PREPQ_VER, asOf: _pqYMD(o.asOf), meet: _pqYMD(o.meet), a: {}, na: {}, src: {}, docs: {}, as: {} };
+  var a = (o.a && typeof o.a === 'object') ? o.a : {};
+  Object.keys(a).forEach(function (k) {
+    var d = X.key[k], v = a[k]; if (!d || v == null || v === '') return;
+    if (d.t === 'n' || d.t === 'y') {
+      if (v === '?') { out.a[k] = '?'; return; }
+      var n = (typeof v === 'number') ? v : parseFloat(String(v).replace(/,/g, ''));
+      if (isFinite(n) && n >= 0 && n <= 1e9) out.a[k] = (d.t === 'y') ? Math.round(n) : n;
+    } else if (d.t === 'c') {
+      var i = (typeof v === 'number') ? v : parseInt(v, 10);
+      if (isFinite(i) && i >= 0 && i < d.o && Math.floor(i) === i) out.a[k] = i;
+    } else if (d.t === 'm') {
+      var arr = (Array.isArray(v) ? v : []).map(function (x) { return parseInt(x, 10); }).filter(function (x, j, A) { return isFinite(x) && x >= 0 && x < d.o && A.indexOf(x) === j; });
+      if (d.mx > 0) arr = arr.slice(0, d.mx);
+      if (arr.length) out.a[k] = arr;
+    } else {
+      var s = String(v).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 200);
+      if (s) out.a[k] = s;
+    }
+  });
+  var na = (o.na && typeof o.na === 'object') ? o.na : {};
+  Object.keys(na).forEach(function (k) { if (na[k] && (X.q[k] || X.sec[k])) out.na[k] = 1; });
+  var src = (o.src && typeof o.src === 'object') ? o.src : {};
+  Object.keys(src).forEach(function (k) { if (X.q[k] && Object.prototype.hasOwnProperty.call(_PQ_SRC, src[k])) out.src[k] = src[k]; });
+  var docs = (o.docs && typeof o.docs === 'object') ? o.docs : {};
+  PREPQ_DOCS.forEach(function (d) { var v = docs[d[0]]; if (v) out.docs[d[0]] = _pqYMD(v) || true; });
+  var as = (o.as && typeof o.as === 'object') ? o.as : {};
+  ['inf', 'ret', 'pre'].forEach(function (k) { var n = parseFloat(as[k]); if (isFinite(n) && n >= 0 && n <= 20) out.as[k] = n; });
+  /* 4단계 선택 칸 — cons 보수 시나리오에서 낮출 수익률 폭(%p) · start 현금흐름 시작 자산을 은퇴진단과 같게(1) */
+  var c4 = parseFloat(as.cons); if (isFinite(c4) && c4 > 0 && c4 <= 10) out.as.cons = c4;
+  if (as.start === 1 || as.start === true || as.start === 'ret') out.as.start = 1;
+  var led = (typeof prepqLedClean === 'function') ? prepqLedClean(o.led) : null; if (led) out.led = led;   // 줄 장부 초안(2단계) — 줄이 있을 때만 싣는다
+  var hh = (typeof prepqHhClean === 'function') ? prepqHhClean(o.hh) : null; if (hh) out.hh = hh;   // 가구 칸(3단계) — 적은 칸이 있을 때만 싣는다
+  return out;
+}
+function _pqHas(v) { return !(v == null || v === '' || v === '?' || (Array.isArray(v) && !v.length)); }
+/* 문항별 상태 — ans 답함 · unk 모름만 · na 해당 없음 · blank 빈칸. cellsUnk = 「?」 칸 수 */
+function prepqStat(Q) {
+  var X = _pqIndex(), A = (Q && Q.a) || {}, NA = (Q && Q.na) || {}, R = { ans: 0, unk: 0, na: 0, blank: 0, total: 0, cellsUnk: 0, docs: 0, byQ: {}, bySec: {} };
+  Object.keys(X.q).forEach(function (q) {
+    var d = X.q[q], has = false, unk = false;
+    d.keys.forEach(function (k) { if (_pqHas(A[k])) has = true; else if (A[k] === '?') { unk = true; R.cellsUnk++; } });
+    var st = (NA[q] || NA[d.sec]) ? 'na' : has ? 'ans' : unk ? 'unk' : 'blank';
+    R.byQ[q] = st; R[st]++; R.total++;
+    var b = R.bySec[d.sec] || (R.bySec[d.sec] = { ans: 0, total: 0 }); b.total++; if (st !== 'blank') b.ans++;
+  });
+  R.docs = Object.keys((Q && Q.docs) || {}).length;
+  return R;
+}
+/* [[PQDEF:end]] */
+
+/* [[PQWEB:start]] ── 웹 질문서 순수층 — DOM 없이 돈다(시험이 이 표지 사이를 잘라 돌린다) */
+var PQW_FORM = 'prepq-web-1', PQW_DRAFT = 'prepq.web.draft.v1';
+var PQW_SEC_NA = ['4', '5', '6', '7', '8', '9', '10'];          /* 절 단위 「해당 없음」 단추를 두는 절(1·2·3·11절은 누구에게나 해당한다) */
+var PQW_LONG = ['1-7.ask', '10-4.plan'];                         /* 여러 줄로 적는 글 칸 */
+var PQW_PH = { '2-1.birth': '예 1974-06-15', '7-4.end': '예 2030-06', '8-2.when': '예 2025-03' };   /* 문항.열 → 적는 꼴 */
+var PQW_LEAD = {
+  '1': ['숫자가 정확하지 않아도 됩니다.', '보고서의 첫 결론이 이 답에서 나옵니다.'],
+  '2': ['생년월일은 주민등록상 날짜로 적습니다.', '이름은 상담 때 여쭙니다.'],
+  '3': ['한 달 평균으로 적습니다.', '금액은 만 원 단위입니다.'],
+  '4': ['병원이나 사업을 하시는 분만 적습니다.', '종합소득세 신고서 숫자가 가장 정확합니다.'],
+  '5': ['대략 금액이면 됩니다.', '계좌번호는 적지 않습니다.'],
+  '6': ['잔액은 지금 남은 금액입니다.', '은행 화면에 나온 금액으로 적습니다.'],
+  '7': ['국민연금 앱의 예상 연금액이 가장 정확합니다.'],
+  '8': ['건강 상태와 병력은 적지 않습니다.', '꼭 필요한 부분만 상담 때 여쭙니다.'],
+  '9': ['절세 계좌와 증여를 여쭙니다.'],
+  '10': ['생각나는 만큼만 적습니다.'],
+  '11': ['하나만 고릅니다.']
+};
+var PQW_DOCWHERE = {
+  D1: '「내보험찾아줌」 또는 상담 때 조회', D2: '보험사 앱이나 증권', D3: '보험사 앱의 계약 조회 화면', D4: '보험사·금융회사 앱이나 지급 안내서',
+  D5: '「내 곁에 국민연금」 앱', D6: '퇴직연금 회사 앱이나 회사 인사팀', D7: '증권사·은행·보험사 앱', D8: '증권사 앱',
+  D9: '은행 앱이나 「어카운트인포」', D10: '인터넷등기소·공시가격 알리미·시세 앱', D11: '은행·보험사 앱', D12: '홈택스와 건강보험 앱',
+  D13: '보관하신 서류', D14: '법인에 보관한 서류'
+};
+/* 화면 글 — 한 표에 모아 시험이 잰다: btn 8자 · hint 20자(공백 빼고) · msg 한 문장 35자 · 「~니다」 · 느낌표·이모지 0 */
+var PQW_TXT = {
+  btn: { start: '질문서 쓰기', prev: '앞 쪽 보기', next: '다음 쪽 보기', resume: '이어서 쓰기', fresh: '새로 쓰기', unk: '모름', na: '해당 없음', secNa: '이 부분 해당 없음',
+    copy: '답 복사하기', file: '파일로 저장', share: '답 공유하기', erase: '답 모두 지우기' },
+  hint: { know: '아는 만큼만 적습니다.', time: '20분쯤 걸립니다.', zero: '없으면 0을 적습니다.', unk: '모르면 「모름」을 누릅니다.', diff: '0과 모름은 다르게 셉니다.',
+    na: '해당 없으면 「해당 없음」입니다.', money: '금액은 만 원 단위입니다.', noId: '주민등록번호는 적지 않습니다.', noAcct: '계좌번호는 적지 않습니다.', noHealth: '건강 상태도 적지 않습니다.',
+    local: '답은 이 기기에만 저장합니다.', send: '마지막 쪽에서 직접 보냅니다.', rows: '해당하는 줄만 눌러 적습니다.', pick1: '하나만 고릅니다.', pickAll: '해당하는 것을 모두 고릅니다.',
+    naOn: '해당 없음으로 적었습니다.', naOff: '다시 누르면 풀립니다.', blankOk: '빈칸이 있어도 보내도 됩니다.', go: '번호를 누르면 그 쪽으로 갑니다.',
+    as1: '받은 값이 있을 때만 적습니다.', as2: '비우면 상담사가 정합니다.', copy1: '「답 복사하기」를 누릅니다.', copy2: '상담사 대화창에 붙여 보냅니다.', docsSep: '서류는 대화창으로 따로 보냅니다.',
+    manual: '글을 길게 눌러 모두 복사합니다.', fileAlt: '저장이 안 되면 복사를 씁니다.', doc1: '화면 사진이나 PDF 모두 됩니다.', doc2: '있는 것만 보냅니다.', doc3: '보낸 서류에 표시합니다.',
+    doc4: '번호는 가리고 보내도 됩니다.', shared: '함께 쓰는 기기면 보낸 뒤 지웁니다.', asOf: '비우면 오늘 날짜로 적습니다.' },
+  msg: { lead: '적어 주신 답으로 지금 상태와 할 일을 정리합니다.', draft: '적던 답이 이 기기에 남아 있습니다.',
+    eNum: '숫자가 아닙니다. 모르면 「모름」을 누릅니다.', eYear: '네 자리 연도가 아닙니다. 2031처럼 적습니다.', ePick: '고를 개수를 넘었습니다. 하나를 빼고 고릅니다.', ePct: '0에서 20 사이 숫자가 아닙니다. 다시 적습니다.',
+    eCopy: '복사가 막혀 있습니다. 아래 글을 길게 눌러 복사합니다.', eFile: '파일 저장이 막혀 있습니다. 「답 복사하기」를 씁니다.', eShare: '공유가 열리지 않습니다. 「답 복사하기」를 씁니다.',
+    eStore: '이 기기에 임시 저장이 안 됩니다. 창을 닫기 전에 보냅니다.', eEmpty: '아직 적은 답이 없습니다. 1쪽부터 적습니다.',
+    okCopy: '답을 복사했습니다. 대화창에 붙여 보냅니다.', okFile: '파일로 저장했습니다. 대화창에 올려 보냅니다.', okErase: '이 기기의 답을 모두 지웠습니다.', okResume: '적던 답을 불러왔습니다.',
+    askErase: '적은 답을 이 기기에서 모두 지웁니다. 지운 답은 되찾지 못합니다.', allDone: '모든 문항을 적었습니다.' },
+  head: { how: '적는 방법', not: '적지 않는 것', way: '답이 가는 길', docs: '미팅 전에 보낼 서류', send: '확인하고 보내기', out: '답 보내기', manual: '복사가 안 될 때', as: '상담사가 알려 준 계산 값', sec: '절마다 적은 문항', blank: '빈 문항' }
+};
+function pqwNew() { return { v: PREPQ_VER, asOf: '', meet: '', a: {}, na: {}, src: {}, docs: {}, as: {} }; }
+/* 한 칸 적기 — 앱 그릇의 정규형(prepqClean)을 다시 거쳐도 바뀌지 않는 값만 둔다. 돌려주는 값: 'ok' · 'num' · 'year'(못 읽음 → 칸을 비운다) */
+function pqwSet(st, k, raw) {
+  var d = _pqIndex().key[k]; if (!d) return 'num';
+  var s = String(raw == null ? '' : raw);
+  if (d.t === 't') { s = s.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 200).trim(); if (s) st.a[k] = s; else delete st.a[k]; return 'ok'; }
+  if (d.t !== 'n' && d.t !== 'y') return 'num';
+  s = s.trim();
+  if (s === '') { delete st.a[k]; return 'ok'; }
+  if (s === '?' || s === '？') { st.a[k] = '?'; return 'ok'; }
+  s = s.replace(/,/g, '');
+  var n = /^\d+\.?\d*$/.test(s) ? parseFloat(s) : NaN;
+  if (!isFinite(n) || n > 1e9) { delete st.a[k]; return 'num'; }
+  if (d.t === 'y') { n = Math.round(n); if (n < 1900 || n > 2200) { delete st.a[k]; return 'year'; } }
+  st.a[k] = n; return 'ok';
+}
+/* 모름 — 숫자·연도 칸만. 켜면 「?」, 끄면 빈칸 */
+function pqwUnk(st, k, on) {
+  var d = _pqIndex().key[k]; if (!d || (d.t !== 'n' && d.t !== 'y')) return false;
+  if (on) st.a[k] = '?'; else if (st.a[k] === '?') delete st.a[k];
+  return true;
+}
+/* 고르기 — 하나 고르기는 다시 누르면 지운다. 여럿 고르기는 상한을 넘으면 'full' */
+function pqwPick(st, k, i) {
+  var d = _pqIndex().key[k]; if (!d || (d.t !== 'c' && d.t !== 'm')) return 'bad';
+  i = Number(i); if (!(i >= 0 && i < d.o && Math.floor(i) === i)) return 'bad';
+  if (d.t === 'c') { if (st.a[k] === i) delete st.a[k]; else st.a[k] = i; return 'ok'; }
+  var arr = Array.isArray(st.a[k]) ? st.a[k].slice() : [], at = arr.indexOf(i);
+  if (at >= 0) arr.splice(at, 1); else { if (d.mx > 0 && arr.length >= d.mx) return 'full'; arr.push(i); }
+  if (arr.length) st.a[k] = arr.sort(function (a, b) { return a - b; }); else delete st.a[k];
+  return 'ok';
+}
+function pqwNa(st, q, on) { var X = _pqIndex(); if (!(X.q[q] || X.sec[q])) return false; if (on) st.na[q] = 1; else delete st.na[q]; return true; }
+/* 서류 — true(보냄) · 'YYYY-MM-DD'(날짜) · 그 밖은 지움 */
+function pqwDoc(st, id, v) {
+  if (!PREPQ_DOCS.some(function (d) { return d[0] === id; })) return false;
+  if (v === true) st.docs[id] = st.docs[id] || true; else if (_pqYMD(v)) st.docs[id] = _pqYMD(v); else delete st.docs[id];
+  return true;
+}
+/* 가정 칸 — 물가(inf) · 은퇴 뒤 수익률(ret) · 은퇴 전 수익률(pre): 0~20 % */
+function pqwAs(st, k, raw) {
+  if (k !== 'inf' && k !== 'ret' && k !== 'pre') return 'bad';
+  var s = String(raw == null ? '' : raw).trim().replace(/,/g, '');
+  if (s === '') { delete st.as[k]; return 'ok'; }
+  var n = /^\d+(\.\d+)?$/.test(s) ? parseFloat(s) : NaN;
+  if (!isFinite(n) || n > 20) { delete st.as[k]; return 'bad'; }
+  st.as[k] = n; return 'ok';
+}
+function pqwDate(st, k, raw) { if (k !== 'asOf' && k !== 'meet') return false; st[k] = _pqYMD(raw); return true; }
+function pqwStat(st) { return prepqStat(st); }
+/* 보낼 답이 있는가 — 답 · 해당 없음 · 서류 가운데 하나라도(가정 칸만 적은 것은 답이 아니다 — 앱의 붙여넣기 입구와 같은 기준) */
+function pqwHasAny(st) { return !!(st && (Object.keys(st.a || {}).length || Object.keys(st.na || {}).length || Object.keys(st.docs || {}).length)); }
+function pqwBlank(st) { var S = prepqStat(st), out = []; Object.keys(S.byQ).forEach(function (q) { if (S.byQ[q] === 'blank') out.push(q); }); return out; }
+/* 내보내기 — 앱 그릇이 그대로 받는 봉투. 작성일이 비면 오늘(today = 'YYYY-MM-DD')을 적는다 */
+function pqwExport(st, today) {
+  var Q = prepqClean(st) || pqwNew();
+  if (!Q.asOf && _pqYMD(today)) Q.asOf = _pqYMD(today);
+  return { form: PQW_FORM, prepQ: Q };
+}
+/* 보내는 글 — 머리 한 줄(중괄호 없음) + JSON 한 줄. 앱은 첫 { 부터 끝 } 까지를 읽는다 */
+function pqwText(st, today) {
+  var E = pqwExport(st, today), S = prepqStat(E.prepQ);
+  return '준비 질문서 답 · 작성일 ' + (E.prepQ.asOf || '없음') + ' · 적은 문항 ' + (S.total - S.blank) + '/' + S.total + '\n' + JSON.stringify(E);
+}
+function pqwFileName(today) { return '준비질문서_답_' + String(_pqYMD(today) || '').replace(/-/g, '') + '.json'; }
+/* 임시 저장 글 ↔ 상태 */
+function pqwDraftOut(st, page) { return JSON.stringify({ form: PQW_FORM, page: page | 0, prepQ: prepqClean(st) || pqwNew() }); }
+function pqwDraftIn(raw) {
+  var o = null; try { o = JSON.parse(String(raw || '')); } catch (_) { return null; }
+  var Q = (o && o.form === PQW_FORM) ? prepqClean(o) : null; if (!Q || !pqwHasAny(Q)) return null;
+  return { st: Q, page: (o.page | 0) > 0 ? (o.page | 0) : 0 };
+}
+/* 만 원 금액을 읽는 글 — 1,000만 원부터(단위 실수를 눈으로 잡는다). 250000 → 「25억 원」 · 12500 → 「1억 2,500만 원」 */
+function pqwKor(n) {
+  if (typeof n !== 'number' || !isFinite(n) || n < 1000) return '';
+  var eok = Math.floor(n / 10000), man = Math.round((n - eok * 10000) * 100) / 100;
+  var f = function (x) { return Number(x).toLocaleString('ko-KR', { maximumFractionDigits: 2 }); };
+  return (eok ? f(eok) + '억' : '') + (man ? (eok ? ' ' : '') + f(man) + '만' : '') + ' 원';
+}
+/* [[PQWEB:end]] */
+
+/* ── 화면층 ─────────────────────────────────────────────────────────────── */
+(function () {
+  'use strict';
+  var T = PQW_TXT, X = _pqIndex(), ST = pqwNew(), PAGE = 0, DRAFT = null, storeBad = false, saveT = 0;
+  var PAGES = ['start'].concat(PREPQ_DEF.map(function (S) { return S[0]; }), ['docs', 'send']);
+  var view = document.getElementById('view'), bPrev = document.getElementById('b-prev'), bNext = document.getElementById('b-next');
+  var ST_TXT = { ans: '적음', unk: '모름', na: '해당 없음', blank: '빈칸' };
+
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function p2(n) { return (n < 10 ? '0' : '') + n; }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
+  function fid(k) { return 'f-' + String(k).replace(/\./g, '_'); }
+  function hints(keys) { return keys.map(function (k) { return '<p class="hint">' + esc(T.hint[k]) + '</p>'; }).join(''); }
+  function toast(msg) { var t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._h); toast._h = setTimeout(function () { t.classList.remove('on'); }, 3200); }
+  function rowName(r) { return /^\d+$/.test(r[1]) ? r[1] + '번' : r[1]; }
+
+  /* ── 칸 그리기 ── */
+  function hNum(k, label, unit, t, aria) {
+    var v = ST.a[k], unk = v === '?', num = (typeof v === 'number') ? v : null;
+    return '<div class="f" data-f="' + k + '">' + (label ? '<label class="fl" for="' + fid(k) + '">' + esc(label) + '</label>' : '')
+      + '<div class="fr"><input type="text" inputmode="' + (t === 'y' ? 'numeric' : 'decimal') + '" autocomplete="off" class="in num" id="' + fid(k) + '" data-k="' + k + '"' + (label ? '' : ' aria-label="' + esc(aria) + '"')
+      + ' placeholder="' + (unk ? esc(T.btn.unk) : '') + '" value="' + esc(num == null ? '' : num) + '">'
+      + '<span class="unit">' + esc(unit || (t === 'y' ? '년' : '')) + '</span>'
+      + '<button type="button" class="unk' + (unk ? ' on' : '') + '" data-unk="' + k + '" aria-pressed="' + (unk ? 'true' : 'false') + '" aria-label="' + esc((label || aria) + ' ' + T.btn.unk) + '">' + esc(T.btn.unk) + '</button></div>'
+      + '<div class="fread">' + esc(unit === '만 원' && num != null ? pqwKor(num) : '') + '</div><div class="ferr" role="alert"></div></div>';
+  }
+  function hText(k, label, aria, ph) {
+    var v = ST.a[k], at = ' class="in" id="' + fid(k) + '" data-k="' + k + '" maxlength="200" autocomplete="off"' + (label ? '' : ' aria-label="' + esc(aria) + '"') + (ph ? ' placeholder="' + esc(ph) + '"' : '');
+    return '<div class="f" data-f="' + k + '">' + (label ? '<label class="fl" for="' + fid(k) + '">' + esc(label) + '</label>' : '')
+      + (PQW_LONG.indexOf(k) >= 0 ? '<textarea rows="3"' + at + '>' + esc(v == null ? '' : v) + '</textarea>' : '<input type="text"' + at + ' value="' + esc(v == null ? '' : v) + '">') + '</div>';
+  }
+  function hChips(k, label, opts, multi, aria) {
+    var v = ST.a[k];
+    return '<div class="f" data-f="' + k + '">' + (label ? '<div class="fl">' + esc(label) + '</div>' : '')
+      + '<div class="chips" role="group" aria-label="' + esc(label || aria) + '">' + opts.map(function (o, i) {
+        var on = multi ? (Array.isArray(v) && v.indexOf(i) >= 0) : v === i;
+        return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-c="' + k + '" data-v="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(o) + '</button>';
+      }).join('') + '</div><div class="ferr" role="alert"></div></div>';
+  }
+  function rowHas(q, r, C) { return C.some(function (c) { return ST.a[q + '.' + r[0] + '.' + c[0]] != null; }); }
+  function hTable(Q, f) {
+    var q = Q[0], R = f[3].r, C = f[3].c, simple = C.length <= 2 && C.every(function (c) { return c[2] === 'n'; });
+    var cell = function (r, c, lab) {
+      var k = q + '.' + r[0] + '.' + c[0], aria = Q[1] + ' ' + rowName(r) + ' ' + c[1];
+      if (c[2] === 'c') return hChips(k, lab, c[3], false, aria);
+      if (c[2] === 't') return hText(k, lab, aria, PQW_PH[q + '.' + c[0]] || '');
+      return hNum(k, lab, typeof c[3] === 'string' ? c[3] : '', c[2], aria);
+    };
+    if (simple) return '<div class="tbl">' + R.map(function (r) { return '<div class="trow"><div class="trl">' + esc(rowName(r)) + '</div>' + C.map(function (c) { return cell(r, c, C.length > 1 ? c[1] : ''); }).join('') + '</div>'; }).join('') + '</div>';
+    return hints(['rows']) + R.map(function (r) {
+      var has = rowHas(q, r, C);
+      return '<details class="rowc" data-row="' + q + '.' + r[0] + '"' + (has ? ' open' : '') + '><summary><span class="rl">' + esc(rowName(r)) + '</span><span class="rs' + (has ? ' on' : '') + '">' + (has ? ST_TXT.ans : ST_TXT.blank) + '</span></summary><div class="rb">'
+        + C.map(function (c) { return cell(r, c, c[1]); }).join('') + '</div></details>';
+    }).join('');
+  }
+  function hQ(Q, S) {
+    var q = Q[0], isNa = !!ST.na[q], st = S.byQ[q], h = '';
+    h += '<section class="q' + (isNa ? ' isna' : '') + '" data-q="' + q + '" aria-labelledby="t-' + q + '"><div class="qh"><span class="qn">' + q + '</span><h3 id="t-' + q + '">' + esc(Q[1]) + '</h3><span class="st ' + st + '">' + ST_TXT[st] + '</span></div><div class="qb">';
+    Q[2].forEach(function (f) {
+      var k = q + '.' + f[0];
+      if (f[2] === 'T') h += hTable(Q, f);
+      else if (f[2] === 'c') h += hChips(k, f[1], f[3], false, Q[1]);
+      else if (f[2] === 'm') h += hChips(k, f[1], f[3], true, Q[1]) + (f[4] > 0 ? '' : hints(['pickAll']));
+      else if (f[2] === 't') h += hText(k, f[1], Q[1], PQW_PH[k] || '');
+      else h += hNum(k, f[1], f[3], f[2], Q[1]);
+    });
+    h += '</div><div class="nanote">' + hints(['naOn', 'naOff']) + '</div>'
+      + '<button type="button" class="na-btn' + (isNa ? ' on' : '') + '" data-na="' + q + '" aria-pressed="' + (isNa ? 'true' : 'false') + '" aria-label="' + esc(q + ' ' + T.btn.na) + '">' + esc(T.btn.na) + '</button></section>';
+    return h;
+  }
+
+  /* ── 쪽 그리기 ── */
+  function hStart() {
+    var h = '';
+    if (DRAFT) h += '<div class="resume"><p>' + esc(T.msg.draft) + '</p><button type="button" class="btn pri" data-act="resume">' + esc(T.btn.resume) + '</button><button type="button" class="btn ghost" data-act="fresh">' + esc(T.btn.fresh) + '</button></div>';
+    h += '<h2 tabindex="-1">노후 준비 질문서</h2><p class="lead">' + esc(T.msg.lead) + '</p>' + '<div class="sec">' + hints(['know', 'time']) + '</div>';
+    h += '<div class="sec"><h3>' + esc(T.head.how) + '</h3><ol class="how">' + ['zero', 'unk', 'diff', 'na', 'money'].map(function (k) { return '<li>' + esc(T.hint[k]) + '</li>'; }).join('') + '</ol></div>';
+    h += '<div class="sec"><h3>' + esc(T.head.not) + '</h3>' + hints(['noId', 'noAcct', 'noHealth']) + '</div>';
+    h += '<div class="sec"><h3>' + esc(T.head.way) + '</h3>' + hints(['local', 'send', 'shared']) + '</div>';
+    return h;
+  }
+  function hSec(sec) {
+    var S = prepqStat(ST), D = PREPQ_DEF.filter(function (x) { return x[0] === sec; })[0], sna = !!ST.na[sec];
+    var h = '<div class="page' + (sna ? ' secna' : '') + '" data-sec="' + sec + '"><h2 tabindex="-1"><span class="sn">' + sec + '</span>' + esc(D[1]) + '</h2>'
+      + (PQW_LEAD[sec] || []).map(function (s) { return '<p class="lead">' + esc(s) + '</p>'; }).join('');
+    if (PQW_SEC_NA.indexOf(sec) >= 0) h += '<button type="button" class="na-btn secna' + (sna ? ' on' : '') + '" data-na="' + sec + '" aria-pressed="' + (sna ? 'true' : 'false') + '">' + esc(T.btn.secNa) + '</button>';
+    return h + D[2].map(function (Q) { return hQ(Q, S); }).join('') + '</div>';
+  }
+  function hDocs() {
+    return '<h2 tabindex="-1"><span class="sn">12</span>' + esc(T.head.docs) + '</h2><div class="sec">' + hints(['doc1', 'doc2', 'doc3', 'doc4']) + '</div><div class="sec">'
+      + PREPQ_DOCS.map(function (d) { return '<label class="doc"><input type="checkbox" data-doc="' + d[0] + '"' + (ST.docs[d[0]] ? ' checked' : '') + '><span><span class="doc-t">' + esc(d[1]) + '</span><br><span class="doc-w">받는 곳 · ' + esc(PQW_DOCWHERE[d[0]] || '') + '</span></span></label>'; }).join('') + '</div>';
+  }
+  function hSend() {
+    var as = ST.as || {}, asF = function (k, lab) { return '<div class="f"><label class="fl" for="as-' + k + '">' + lab + '</label><div class="fr"><input type="text" inputmode="decimal" autocomplete="off" class="in num" id="as-' + k + '" data-as="' + k + '" value="' + esc(as[k] == null ? '' : as[k]) + '"><span class="unit">%</span></div><div class="ferr" role="alert"></div></div>'; };
+    return '<h2 tabindex="-1">' + esc(T.head.send) + '</h2>'
+      + '<div class="sec"><div class="stats" id="stats"></div><div id="blanks"></div></div>'
+      + '<div class="sec"><h3>' + esc(T.head.sec) + '</h3><div class="gos" id="secs"></div></div>'
+      + '<div class="sec"><div class="f"><label class="fl" for="d-asOf">작성일</label><input type="date" class="in" id="d-asOf" data-d="asOf" value="' + esc(ST.asOf) + '">' + hints(['asOf']) + '</div>'
+      + '<div class="f"><label class="fl" for="d-meet">미팅 예정일</label><input type="date" class="in" id="d-meet" data-d="meet" value="' + esc(ST.meet) + '"></div>'
+      + '<details class="more"><summary>' + esc(T.head.as) + '</summary>' + hints(['as1', 'as2']) + asF('inf', '물가 상승률') + asF('ret', '은퇴 뒤 운용 수익률') + asF('pre', '은퇴 전 운용 수익률') + '</details></div>'
+      + '<div class="sec"><h3>' + esc(T.head.out) + '</h3><ol class="how"><li>' + esc(T.hint.copy1) + '</li><li>' + esc(T.hint.copy2) + '</li></ol>'
+      + '<button type="button" class="btn pri" data-act="copy">' + esc(T.btn.copy) + '</button><button type="button" class="btn" data-act="file">' + esc(T.btn.file) + '</button>'
+      + (navigator.share ? '<button type="button" class="btn" data-act="share">' + esc(T.btn.share) + '</button>' : '')
+      + '<div class="say" id="say" role="status" aria-live="polite"></div>' + hints(['fileAlt', 'docsSep'])
+      + '<details class="more"><summary>' + esc(T.head.manual) + '</summary>' + hints(['manual']) + '<textarea class="out" id="out" readonly aria-label="' + esc(T.head.out) + '"></textarea></details></div>'
+      + '<div class="sec">' + hints(['shared']) + '<button type="button" class="btn ghost" data-act="erase">' + esc(T.btn.erase) + '</button></div>';
+  }
+  function refreshSend() {
+    var S = prepqStat(ST), el = function (id) { return document.getElementById(id); }; if (!el('stats')) return;
+    el('stats').innerHTML = [[ST_TXT.ans, S.ans], [ST_TXT.unk, S.unk], [ST_TXT.na, S.na], [ST_TXT.blank, S.blank]].map(function (x) { return '<div class="stat"><b>' + x[1] + '</b><span>' + x[0] + '</span></div>'; }).join('');
+    var bl = pqwBlank(ST), any = pqwHasAny(ST);
+    el('blanks').innerHTML = !any ? '<p class="hint">' + esc(T.msg.eEmpty) + '</p>'
+      : bl.length ? '<p class="hint">' + esc(T.head.blank) + ' ' + bl.length + '개입니다.</p>' + hints(['go', 'blankOk']) + '<div class="gos">' + bl.map(function (q) { return '<button type="button" class="go" data-go="' + q + '" aria-label="' + esc(q + ' ' + X.q[q].title) + '">' + q + '</button>'; }).join('') + '</div>'
+      : '<p class="hint">' + esc(T.msg.allDone) + '</p>';
+    el('secs').innerHTML = PREPQ_DEF.map(function (D) { var b = S.bySec[D[0]] || { ans: 0, total: 0 }; return '<button type="button" class="go wide" data-page="' + D[0] + '">' + esc(D[0] + ' ' + D[1]) + '<span>' + (ST.na[D[0]] ? ST_TXT.na : b.ans + '/' + b.total) + '</span></button>'; }).join('')
+      + '<button type="button" class="go wide" data-page="docs">12 ' + esc(T.head.docs) + '<span>' + S.docs + '/' + PREPQ_DOCS.length + '</span></button>';
+    el('out').value = pqwText(ST, today());
+    [].forEach.call(view.querySelectorAll('[data-act="copy"],[data-act="file"],[data-act="share"]'), function (b) { b.disabled = !any; });
+  }
+  function paintProg() {
+    var S = prepqStat(ST);
+    document.getElementById('prog-label').textContent = (PAGE + 1) + '/' + PAGES.length + '쪽 · 적은 문항 ' + (S.total - S.blank) + '/' + S.total;
+    document.getElementById('prog-fill').style.width = Math.round((PAGE + 1) / PAGES.length * 100) + '%';
+  }
+  function render(focusQ) {
+    var p = PAGES[PAGE];
+    view.innerHTML = p === 'start' ? hStart() : p === 'docs' ? hDocs() : p === 'send' ? hSend() : hSec(p);
+    if (p === 'send') refreshSend();
+    bPrev.textContent = T.btn.prev; bPrev.hidden = PAGE === 0;
+    bNext.textContent = PAGE === 0 ? T.btn.start : T.btn.next; bNext.hidden = PAGE === PAGES.length - 1 || (PAGE === 0 && !!DRAFT);
+    paintProg();
+    var q = focusQ ? view.querySelector('.q[data-q="' + focusQ + '"]') : null;
+    if (q) { q.scrollIntoView({ block: 'start' }); window.scrollBy(0, -120); q.classList.add('flash'); setTimeout(function () { q.classList.remove('flash'); }, 1600); var fi = q.querySelector('input,textarea,button.chip'); if (fi) try { fi.focus({ preventScroll: true }); } catch (_) {} }
+    else { window.scrollTo(0, 0); var h = view.querySelector('h2'); if (h) try { h.focus({ preventScroll: true }); } catch (_) {} }
+  }
+  function go(n, focusQ) { PAGE = Math.max(0, Math.min(PAGES.length - 1, n)); render(focusQ); save(true); }
+
+  /* ── 임시 저장 — 이 기기 안(localStorage)에만 ── */
+  function save(now) {
+    clearTimeout(saveT);
+    var run = function () {
+      try { if (pqwHasAny(ST)) localStorage.setItem(PQW_DRAFT, pqwDraftOut(ST, PAGE)); else localStorage.removeItem(PQW_DRAFT); }
+      catch (_) { if (!storeBad) { storeBad = true; toast(T.msg.eStore); } }
+    };
+    if (now) run(); else saveT = setTimeout(run, 400);
+  }
+  function after(q, el) {
+    var S = prepqStat(ST);
+    if (q) { var b = view.querySelector('.q[data-q="' + q + '"] .st'); if (b && S.byQ[q]) { b.className = 'st ' + S.byQ[q]; b.textContent = ST_TXT[S.byQ[q]]; } }
+    var row = el && el.closest ? el.closest('details.rowc') : null;
+    if (row) { var has = Object.keys(ST.a).some(function (k) { return k.indexOf(row.dataset.row + '.') === 0; }), rs = row.querySelector('.rs'); rs.className = 'rs' + (has ? ' on' : ''); rs.textContent = has ? ST_TXT.ans : ST_TXT.blank; }
+    paintProg(); save();
+  }
+  function setErr(box, msg) { var e = box ? box.querySelector('.ferr') : null; if (e) e.textContent = msg || ''; }
+
+  view.addEventListener('input', function (e) {
+    var t = e.target, d = t.dataset; if (!d) return;
+    if (d.k) {
+      var k = d.k, def = X.key[k], box = t.closest('.f'), r = pqwSet(ST, k, t.value);
+      setErr(box, r === 'ok' ? '' : r === 'year' ? T.msg.eYear : T.msg.eNum); t.classList.toggle('bad', r !== 'ok');
+      var u = box.querySelector('.unk'); if (u) { var on = ST.a[k] === '?'; u.classList.toggle('on', on); u.setAttribute('aria-pressed', on ? 'true' : 'false'); if (!on) t.placeholder = ''; }
+      var fr = box.querySelector('.fread'); if (fr) fr.textContent = (typeof ST.a[k] === 'number' && (box.querySelector('.unit') || {}).textContent === '만 원') ? pqwKor(ST.a[k]) : '';
+      after(def.q, t);
+    } else if (d.as) {
+      var r2 = pqwAs(ST, d.as, t.value); setErr(t.closest('.f'), r2 === 'ok' ? '' : T.msg.ePct); t.classList.toggle('bad', r2 !== 'ok'); refreshSend(); save();
+    } else if (d.d) { pqwDate(ST, d.d, t.value); refreshSend(); save(); }
+  });
+  view.addEventListener('change', function (e) {
+    var t = e.target, d = t.dataset; if (!d) return;
+    if (d.doc) { pqwDoc(ST, d.doc, t.checked ? true : false); paintProg(); save(); }
+    else if (d.d) { pqwDate(ST, d.d, t.value); refreshSend(); save(); }
+  });
+  view.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('button') : null; if (!t || t.disabled) return;
+    var d = t.dataset, box = t.closest('.f');
+    if (d.unk) {
+      var k = d.unk, on = ST.a[k] !== '?', inp = box.querySelector('input'); pqwUnk(ST, k, on);
+      if (on) { inp.value = ''; inp.classList.remove('bad'); setErr(box, ''); var fr = box.querySelector('.fread'); if (fr) fr.textContent = ''; }
+      inp.placeholder = on ? T.btn.unk : ''; t.classList.toggle('on', on); t.setAttribute('aria-pressed', on ? 'true' : 'false');
+      return after(X.key[k].q, t);
+    }
+    if (d.c) {
+      var kc = d.c, def = X.key[kc], r = pqwPick(ST, kc, d.v), v = ST.a[kc];
+      setErr(box, r === 'full' ? T.msg.ePick : '');
+      [].forEach.call(t.parentNode.querySelectorAll('.chip'), function (b) { var i = +b.dataset.v, o = def.t === 'm' ? (Array.isArray(v) && v.indexOf(i) >= 0) : v === i; b.classList.toggle('on', o); b.setAttribute('aria-pressed', o ? 'true' : 'false'); });
+      return after(def.q, t);
+    }
+    if (d.na) {
+      var q = d.na, onNa = !ST.na[q]; pqwNa(ST, q, onNa);
+      t.classList.toggle('on', onNa); t.setAttribute('aria-pressed', onNa ? 'true' : 'false');
+      if (X.sec[q]) { var pg = view.querySelector('.page'); if (pg) pg.classList.toggle('secna', onNa); var S = prepqStat(ST); [].forEach.call(view.querySelectorAll('.q'), function (c) { var b = c.querySelector('.st'), s = S.byQ[c.dataset.q]; b.className = 'st ' + s; b.textContent = ST_TXT[s]; }); paintProg(); return save(); }
+      var card = t.closest('.q'); if (card) card.classList.toggle('isna', onNa);
+      return after(q, t);
+    }
+    if (d.go) { var sec = X.q[d.go].sec; return go(PAGES.indexOf(sec), d.go); }
+    if (d.page) return go(PAGES.indexOf(d.page));
+    if (d.act === 'resume') { if (DRAFT) { ST = DRAFT.st; var pg2 = DRAFT.page; DRAFT = null; toast(T.msg.okResume); go(pg2 > 0 && pg2 < PAGES.length ? pg2 : 1); } return; }
+    if (d.act === 'fresh') { DRAFT = null; ST = pqwNew(); try { localStorage.removeItem(PQW_DRAFT); } catch (_) {} return go(1); }
+    if (d.act === 'copy') return doCopy();
+    if (d.act === 'file') return doFile();
+    if (d.act === 'share') return doShare();
+    if (d.act === 'erase') { if (window.confirm(T.msg.askErase)) { ST = pqwNew(); DRAFT = null; try { localStorage.removeItem(PQW_DRAFT); } catch (_) {} toast(T.msg.okErase); go(0); } return; }
+  });
+  bPrev.addEventListener('click', function () { go(PAGE - 1); });
+  bNext.addEventListener('click', function () { go(PAGE + 1); });
+  window.addEventListener('pagehide', function () { save(true); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) save(true); });
+
+  /* ── 내보내기 — 복사 · 파일 · 공유(기기의 공유 창). 이 쪽이 스스로 보내는 곳은 없다 ── */
+  function say(msg, bad) { var e = document.getElementById('say'); if (e) { e.textContent = msg; e.className = 'say' + (bad ? ' bad' : ''); } toast(msg); }
+  function openManual() { var o = document.getElementById('out'); if (!o) return; var dt = o.closest('details'); if (dt) dt.open = true; try { o.focus(); o.select(); } catch (_) {} }
+  function doCopy() {
+    var text = pqwText(ST, today());
+    var fallback = function () {
+      openManual(); var ok = false; try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
+      say(ok ? T.msg.okCopy : T.msg.eCopy, !ok);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { say(T.msg.okCopy); }, fallback);
+    else fallback();
+  }
+  function doFile() {
+    try {
+      var blob = new Blob([JSON.stringify(pqwExport(ST, today()))], { type: 'application/json' }), url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = pqwFileName(today()); document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 4000);
+      say(T.msg.okFile);
+    } catch (_) { say(T.msg.eFile, true); }
+  }
+  function doShare() {
+    try { navigator.share({ title: '준비 질문서 답', text: pqwText(ST, today()) }).catch(function (e) { if (e && e.name === 'AbortError') return; say(T.msg.eShare, true); }); }
+    catch (_) { say(T.msg.eShare, true); }
+  }
+
+  /* ── 시작 ── */
+  try { DRAFT = pqwDraftIn(localStorage.getItem(PQW_DRAFT)); } catch (_) { DRAFT = null; }
+  render();
+})();
+</script>
+</body>
+</html>
