@@ -304,7 +304,8 @@ function prepqStat(Q) {
 /* [[PQDEF:end]] */
 
 /* [[PQWEB:start]] ── 웹 질문서 순수층 — DOM 없이 돈다(시험이 이 표지 사이를 잘라 돌린다) */
-var PQW_FORM = 'prepq-web-1', PQW_DRAFT = 'prepq.web.draft.v1';
+var PQW_FORM = 'prepq-web-1', PQW_DRAFT = 'prepq.web.draft.v1', PQW_GONE = '#gone', PQW_EMPTY = '#empty', PQW_ID = '#id';
+/* 임시 저장 자리에 답 대신 남기는 표지 — GONE 고객이 모두 지웠다 · EMPTY 하나뿐인 답을 지워 비었다(잠들어 있던 다른 창도 나중에 보고 안다). ID 주민등록번호를 적었던 칸의 표시(번호는 남기지 않는다) */
 var PQW_SEC_NA = ['4', '5', '6', '7', '8', '9', '10'];          /* 절 단위 「해당 없음」 단추를 두는 절(1·2·3·11절은 누구에게나 해당한다) */
 var PQW_LONG = ['1-7.ask', '10-4.plan'];                         /* 여러 줄로 적는 글 칸 */
 var PQW_PH = { '2-1.birth': '예 1974-06-15', '7-4.end': '예 2030-06', '8-2.when': '예 2025-03' };   /* 문항.열 → 적는 꼴 */
@@ -340,8 +341,10 @@ var PQW_TXT = {
     doc4: '번호는 가리고 보내도 됩니다.', shared: '함께 쓰는 기기면 보낸 뒤 지웁니다.', asOf: '비우면 오늘 날짜로 적습니다.' },
   msg: { lead: '적어 주신 답으로 지금 상태와 할 일을 정리합니다.', draft: '적던 답이 이 기기에 남아 있습니다.',
     eNum: '숫자로 읽지 못했습니다. 숫자만 적거나 「모름」을 누릅니다.', eWon: '금액을 읽지 못했습니다. 500이나 1억 5000만처럼 적습니다.', ePer: '0에서 100 사이가 아닙니다. 3.25처럼 적습니다.',
-    eBirth: '날짜로 읽지 못했습니다. 1974-06-15처럼 적습니다.', eId: '주민등록번호는 적지 않습니다. 생년월일만 적습니다.',
-    stop: '고칠 칸이 있습니다. 한 번 더 누르면 넘어갑니다.', naFree: '답을 적어 「해당 없음」을 풀었습니다.', other: '다른 창에서 바꾼 답을 합쳤습니다.', eYear: '네 자리 연도가 아닙니다. 2031처럼 적습니다.', ePick: '고를 개수를 넘었습니다. 하나를 빼고 고릅니다.', ePct: '0에서 20 사이 숫자가 아닙니다. 다시 적습니다.',
+    eRate: '0에서 30 사이가 아닙니다. 3.25처럼 적습니다.',
+    eBirth: '날짜로 읽지 못했습니다. 1974-06-15처럼 적습니다.', eYmd: '월과 일이 빠졌습니다. 1974-06-15처럼 적습니다.', eId: '주민등록번호는 적지 않습니다. 생년월일만 적습니다.', eIdNum: '주민등록번호는 적지 않습니다. 이 칸의 답만 적습니다.',
+    eAge: '나이로 읽지 못했습니다. 62처럼 적습니다.', eMon: '1에서 12 사이가 아닙니다. 6처럼 적습니다.',
+    stop: '고칠 칸이 있습니다. 한 번 더 누르면 넘어갑니다.', naFree: '답을 적어 「해당 없음」을 풀었습니다.', naBack: '답을 지워 「해당 없음」으로 되돌렸습니다.', cut: '주민등록번호는 지우고 적었습니다.', other: '다른 창에서 바꾼 답을 합쳤습니다.', eYear: '네 자리 연도가 아닙니다. 2031처럼 적습니다.', ePick: '고를 개수를 넘었습니다. 하나를 빼고 고릅니다.', ePct: '0에서 20 사이 숫자가 아닙니다. 다시 적습니다.',
     eCopy: '복사가 막혀 있습니다. 아래 글을 길게 눌러 복사합니다.', eFile: '파일 저장이 막혀 있습니다. 「답 복사하기」를 씁니다.', eShare: '공유가 열리지 않습니다. 「답 복사하기」를 씁니다.',
     eStore: '이 기기에 임시 저장이 안 됩니다. 창을 닫기 전에 보냅니다.', eEmpty: '아직 적은 답이 없습니다. 1쪽부터 적습니다.',
     okCopy: '답을 복사했습니다. 대화창에 붙여 보냅니다.', okFile: '파일로 저장했습니다. 대화창에 올려 보냅니다.', okErase: '이 기기의 답을 모두 지웠습니다.', okResume: '적던 답을 불러왔습니다.',
@@ -362,19 +365,52 @@ function pqwUnit(k) {
   }
   return _pqwU[k] || '';
 }
-/* 전각 글자 → 반각 · 앞뒤 공백 걷기 */
-function pqwFlat(raw) { return String(raw == null ? '' : raw).replace(/[\uff01-\uff5e]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xfee0); }).replace(/[\s\u3000]+/g, ' ').trim(); }
-/* 세 자리 쉼표와 낱말 사이 공백을 걷는다. 「3,25」 「30 40」처럼 뜻이 갈리는 글은 ''(읽지 않음) */
+/* 전각 글자 → 반각 · 줄표처럼 쓰는 글자 → 줄표 · 물결 → ~ · 여러 빈칸 글자 → 빈칸(글자 수는 그대로) */
+function pqwHalf(raw) { return String(raw == null ? '' : raw).replace(/[\uff01-\uff5e]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xfee0); }).replace(/[\u2010-\u2015\u2212\u2500\u2501\u3161\u30fc]/g, '-').replace(/[\u301c\u223c]/g, '~').replace(/\s/g, ' '); }
+function pqwFlat(raw) { return pqwHalf(raw).replace(/ +/g, ' ').trim(); }
+/* 주민등록번호 꼴 찾기 → [[시작, 끝]]. 생년월일(660315 · 66.3.15 · 1966년 3월 15일) 뒤에 줄표 · 물결 · 점 · 빈칸으로 잇거나 바로 붙여 적은 일곱 자리(*로 가린 꼴 포함)다
+   두 분 생년월일은 걸지 않는다 — 네 자리 연도와 맞지 않는 첫 자리(1900년대 1·2·5·6 / 2000년대 3·4·7·8) · 날짜로 읽히는 여섯 자리 · 두 곳 넘게 띄운 수(「1941 2 12」)
+   기간도 걸지 않는다 — 앞뒤가 모두 연·월 여섯 자리(「200503-202503」)
+   금액도 걸지 않는다 — 「원」이 붙은 수 · 0000 으로 끝나는 수 · 점 찍은 날짜 뒤에서 000 으로 끝나는 수 · 날짜 뒤 여섯 자리(「2027.3.13 345600」의 13 을 갈라 읽지 않는다). birth = 생년월일 칸: 금액이 올 자리가 아니므로 금액 예외 없이, 띄운 꼴까지 넓게 본다 */
+var PQW_RRN = [false, true].map(function (birth) {
+  var md = '(?:0[1-9]|1[0-2])', dd = '(?:0[1-9]|[12]\\d|3[01])', J = ' *[-~_.,/:(*생\u00b7\u318d\u30fb]+ *', end = '(?!\\d)', seven = '[1-8*](?: ?[\\d*]){6}';
+  var solid = '(19|20)?\\d{2}' + (birth ? ' ?' : '') + md + dd, loose = '(19|20)?\\d{2} ?[-./년 ] ?(?:0?[1-9]|1[0-2]) ?[-./월 ] ?(?:[12]\\d|3[01]|0?[1-9])(?: ?[일.])?';
+  return '(?:' + solid + '|' + loose + ')(?:' + J + '(' + seven + ')|(?: +|)(' + (birth ? seven : '[1-8*] ?[\\d*]{6}') + '))' + end + '|\\d{2}' + md + dd + ' *- *([1-8*][\\d*]{4,5})' + end;
+});
+var PQW_WON = /^ ?(?:만 ?)?원(?:[을이가은는씩정에의도과으입출송납짜어]|(?![가-힣]))/;   /* 수 바로 뒤의 「원」 — 「원본」 「원래」는 금액이 아니다 */
+var PQW_SPAN = /^(?:19|20)\d\d(?:0[1-9]|1[0-2])[^\d*]+(?:19|20)\d\d(?:0[1-9]|1[0-2])(?!\d)/;   /* 연·월 두 개(사이에 가린 번호가 있으면 기간이 아니다) */
+function pqwRrn(raw, birth) {
+  var h = pqwHalf(raw).replace(/[\u25cf\u25cb\u25ef\u2022\u00d7Xx#]{4,}/g, function (x) { return x.replace(/./g, '*'); }), re = new RegExp(PQW_RRN[birth ? 1 : 0], 'g'), out = [], m;
+  while ((m = re.exec(h))) {
+    var c = m[1] || m[2] || '', q = m[3] || m[4] || m[5], x = q.replace(/ /g, ''), g = x.charAt(0), gap = q.length - x.length;
+    var two = (c === '19' && /[3478]/.test(g)) || (c === '20' && /[1256]/.test(g)) || (gap > 1 && gap < 6) || /(?:^| )\d\d(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])(?: |$)/.test(q);
+    var won = !birth && (/0000$/.test(x) || (/000$/.test(x) && (!!m[5] || !/^\d{6}/.test(m[0]))) || PQW_WON.test(h.slice(m.index + m[0].length)));
+    var span = !birth && (PQW_SPAN.test(h.slice(m.index)) || (!!m[4] && /\D[123]\d \d{6}$/.test(m[0])));
+    if (two || won || span || (m.index > 0 && /\d/.test(h.charAt(m.index - 1)))) re.lastIndex = m.index + 1; else out.push([m.index, m.index + m[0].length]);
+  }
+  return out;
+}
+/* 글에서 주민등록번호 꼴만 걷는다. 다른 글은 그대로 둔다 */
+function pqwCut(s, birth) {
+  var R = pqwRrn(s, birth), at = 0, out = ''; if (!R.length) return s;
+  R.forEach(function (r) { out += s.slice(at, r[0]); at = r[1]; });
+  return (out + s.slice(at)).replace(/ {2,}/g, ' ').trim();
+}
+/* 세 자리 쉼표와 낱말 사이 공백을 걷는다. 「3,25」 「30 40」 「500, 300」 「1,000.000」처럼 뜻이 갈리는 글은 ''(읽지 않음). 「3, 000」은 하나로 읽힌다 */
 function pqwTight(raw) {
-  var s = pqwFlat(raw); if (/\d \d/.test(s)) return '';
+  var s = pqwFlat(raw).replace(/(\d) ?, ?(?=000(?!\d))/g, '$1,'); if (/\d(?: | ?[.,] | [.,])\d/.test(s) || /,\d{3}\.\d{3}(?!\d)/.test(s)) return '';
   s = s.replace(/ /g, '').replace(/(^|[^\d,.])(\d{1,3}(?:,\d{3})+)(?![\d,])/g, function (m, a, b) { return a + b.replace(/,/g, ''); });
   return s.indexOf(',') >= 0 ? '' : s;
 }
+/* 「5.000」 — 점을 세 자리 쉼표처럼 쓴 글인지 소수인지 갈린다 */
+function pqwDot3(s) { return /^\d{1,3}(\.\d{3})+(?!\d)/.test(s); }
 function pqwPlain(s) { return /^\d+\.?\d*$/.test(s) ? parseFloat(s) : NaN; }
 /* 금액 → 만 원. 500 · 500만 · 5천만 · 1억 · 1.5억 · 1억 5000만 · 1억 5000 · 5,000,000원. 못 읽으면 NaN */
 function pqwWon(raw) {
   var s = pqwTight(raw), won = /원$/.test(s); if (won) s = s.slice(0, -1);
-  var n = pqwPlain(s); if (isFinite(n)) return !won ? n : n >= 10000 ? n / 10000 : NaN;   /* 「500원」은 500만 원인지 갈린다 → 읽지 않는다 */
+  if (pqwDot3(s) && !/^\d{1,2}\.\d\d[1-9]억/.test(s)) return NaN;   /* 「1.125억」은 뜻이 하나다 */
+  var n = pqwPlain(s); if (won && isFinite(n) && s.indexOf('.') >= 0) return NaN;   /* 원에는 소수가 없다 — 「15000.000원」 */
+  if (isFinite(n)) return !won || n === 0 ? n : n >= 10000 ? n / 10000 : NaN;   /* 「500원」은 500만 원인지 갈린다 → 읽지 않는다 */
   var small = function (x) {
     var p = pqwPlain(x), m; if (isFinite(p)) return p;
     if ((m = /^(\d+\.?\d*)천(?:(\d)백)?(?:(\d)십)?$/.exec(x))) return parseFloat(m[1]) * 1000 + (+m[2] || 0) * 100 + (+m[3] || 0) * 10;
@@ -385,49 +421,73 @@ function pqwWon(raw) {
   var e = /^(\d+\.?\d*)억(.*)$/.exec(s), eok = e ? parseFloat(e[1]) : 0, rest = e ? e[2] : s;
   if (e && !rest) return Math.round(eok * 1e10) / 1e6;
   var man = /만$/.test(rest); if (man) rest = rest.slice(0, -1); else if (won) return NaN;
+  if (pqwDot3(rest)) return NaN;   /* 「1억 5.000만원」 */
+  if (e && !man && isFinite(pqwPlain(rest)) && !/^[1-9]\d{3}$/.test(rest)) return NaN;   /* 「3억 2」 「1억 500」은 천을 줄인 말인지 갈린다. 「1억 5000」만 읽는다 */
+  if (!man && /^\d\d.*천/.test(rest)) return NaN;   /* 「1,200천」은 천 원 단위로 적은 글인지 갈린다 */
   var r = small(rest); if (!isFinite(r) || (e && (r >= 10000 || eok % 1))) return NaN;
   return Math.round((eok * 10000 + r) * 1e6) / 1e6;
 }
+/* 날짜 글 다듬기 — 구분 기호 둘레의 빈칸을 걷고, 숫자 사이에 남은 빈칸은 점으로 본다(「2005 3 1」 → 2005.3.1. 붙여 읽지 않는다) */
+function pqwDay(raw) { return pqwFlat(raw).replace(/ ?([.\-\/년월일]) ?/g, '$1').replace(/ ?생$/, '').replace(/ /g, '.'); }
 /* 생년월일 → 'YYYY-MM-DD' 또는 'YYYY'(앱이 받는 두 꼴). 못 읽거나 없는 날짜면 ''. 두 자리 연도는 올해보다 크면 1900년대 */
 function pqwBirth(raw) {
-  var s = pqwFlat(raw).replace(/ /g, '').replace(/생$/, ''), now = new Date(), Y = now.getFullYear(), m;
+  var s = pqwDay(raw), now = new Date(), Y = now.getFullYear(), m;
   var yy = function (x) { return x.length === 4 ? +x : +x > Y % 100 ? 1900 + (+x) : 2000 + (+x); };
   if ((m = /^(\d{4})년?$/.exec(s)) || (m = /^(\d{2})년$/.exec(s))) { var y = yy(m[1]); return y >= 1900 && y <= Y ? String(y) : ''; }
-  m = /^(\d{4}|\d{2})[.\-\/년](\d{1,2})[.\-\/월](\d{1,2})[.일]?$/.exec(s) || /^(\d{4})(\d{2})(\d{2})$/.exec(s);
-  if (!m && !/^(19|20)\d{2}(0[1-9]|1[0-2])$/.test(s)) m = /^(\d{2})(\d{2})(\d{2})$/.exec(s);   /* 「200503」은 2005년 3월과 갈린다 → 읽지 않는다 */
+  m = /^(\d{4}|\d{2})[.\-\/년](\d{1,2})[.\-\/월](\d{1,2})[.일]?$/.exec(s) || /^(\d{4}|\d{2})\.(\d{2})(\d{2})$/.exec(s) || /^(\d{4})(\d{2})(\d{2})$/.exec(s);
+  if (!m && !/^20/.test(s)) m = /^(\d{2})(\d{2})(\d{2})$/.exec(s);   /* 「200531」은 2020년 5월 31일과 2005년 3월 1일로 갈린다 → 읽지 않는다 */
   if (!m) return '';
   var a = yy(m[1]), b = +m[2], c = +m[3], d = new Date(a, b - 1, c);
   if (a < 1900 || d.getFullYear() !== a || d.getMonth() !== b - 1 || d.getDate() !== c || d > now) return '';
   return a + '-' + (b < 10 ? '0' : '') + b + '-' + (c < 10 ? '0' : '') + c;
 }
-/* 연·월 칸 — 2030.6 · 2030년 6월 · 203006 → 2030-06. 다른 글은 적은 그대로 둔다(앱도 글로 받는다) */
+/* 연·월 칸 — 2030.6 · 2030년 6월 · 203006 → 2030-06. 날까지 적으면 2030-06-01 꼴(앱은 앞의 연·월을 읽는다). 다른 글은 적은 그대로 둔다 */
 function pqwYm(s) {
-  var m = /^((?:19|20)\d{2})(?:[.\-\/년](\d{1,2})[.월]?|(\d{2}))$/.exec(pqwFlat(s).replace(/ /g, '')), mo = m ? +(m[2] || m[3]) : 0;
-  return mo >= 1 && mo <= 12 ? m[1] + '-' + (mo < 10 ? '0' : '') + mo : s;
+  var x = pqwDay(s), Y = '((?:19|20)\\d{2})', m = new RegExp('^' + Y + '(?:[.\\-/년](\\d{1,2})[.월]?|(\\d{2}))$').exec(x) || new RegExp('^' + Y + '[.\\-/년](\\d{1,2})[.\\-/월]()(\\d{1,2})[.일]?$').exec(x) || new RegExp('^' + Y + '(\\d{2})()(\\d{2})$').exec(x);
+  if (/^19(?:0[1-9]|1[0-2])\d\d$/.test(x)) return pqwBirth(x) || s;   /* 「190312」는 2019년 3월 12일이다(1903년 12월이 아니다) */
+  if (!m) return s;
+  var mo = +(m[2] || m[3]), d = m[4] ? +m[4] : 0, p = function (n) { return (n < 10 ? '-0' : '-') + n; };
+  if (!(mo >= 1 && mo <= 12) || (m[4] && !(d >= 1 && d <= new Date(+m[1], mo, 0).getDate()))) return s;
+  return m[1] + p(mo) + (d ? p(d) : '');
 }
+/* 한 사람의 생년월일 칸 — 번호 꼴에 적다 만 꼴(「660315-1」)까지 넓게 본다 */
+function pqwIsId(s) { return pqwRrn(s, true).length > 0 || /(?:^|\D)(?:19|20)?\d{2}(?: ?(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])|[-.\/년] ?\d{1,2} ?[-.\/월] ?\d{1,2}[.일]?) ?- ?[1-8*][\d*]*(?![\d.\-\/년월])/.test(pqwHalf(s)); }
 /* 한 칸 읽기 → { v: 값(비면 null) } 또는 { e: 까닭 }. 앱 그릇의 정규형(prepqClean)을 다시 거쳐도 바뀌지 않는 값만 낸다
-   까닭: 'num' 숫자 · 'won' 금액 · 'pct' 퍼센트 · 'year' 연도 · 'birth' 생년월일 · 'id' 주민등록번호 꼴 */
-function pqwRead(k, raw) {
+   까닭: 'num' 숫자 · 'won' 금액 · 'pct' 퍼센트 · 'rate' 대출 금리 · 'year' 연도 · 'birth' 생년월일 · 'ymd' 월·일 빠짐 · 'age' 나이 · 'mon' 월 · 'id' 주민등록번호 꼴. cut = 글에서 주민등록번호를 걷었다 */
+function pqwRead(k, raw) { var r = _pqwRead(k, raw), d = _pqIndex().key[k]; return r.e !== 'id' && !(d && d.t === 't') && pqwRrn(raw).length ? { e: 'id' } : r; }   /* 숫자 칸에 적은 번호도 남기지 않는다(「660315.1234567」은 숫자로 읽히므로 읽힌 값도 본다) */
+function _pqwRead(k, raw) {
   var as = /^as\.(inf|ret|pre)$/.test(k), d = as ? { t: 'n' } : _pqIndex().key[k]; if (!d) return { e: 'num' };
   var s = String(raw == null ? '' : raw), n;
   if (d.t === 't') {
     s = s.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 200).trim(); if (!s) return { v: null };
-    if (/^2-1\.\w+\.birth$/.test(k)) { if (/\d{6}\s*-?\s*[\d*]{7}/.test(pqwFlat(s))) return { e: 'id' }; n = pqwBirth(s); return n ? { v: n } : { e: 'birth' }; }
+    var who = (/^2-1\.(\w+)\.birth$/.exec(k) || [])[1];
+    if (who) {
+      if (s === PQW_ID) return { e: 'id' };
+      if (who === 'par') { var q = pqwCut(s, true); return q === s ? { v: pqwBirth(s) || s } : /[^\s.,]/.test(q) ? { v: q, cut: true } : { e: 'id' }; }   /* 부모님 줄은 두 분을 함께 적기도 한다 — 앱 계산에 쓰지 않는 글이라 번호만 걷는다 */
+      if (pqwIsId(s)) return { e: 'id' };
+      n = pqwBirth(s);
+      if (who === 'self' && n.length === 4) return { e: 'ymd' };                      /* 앱은 본인 나이를 월·일까지 있어야 센다 */
+      return n ? { v: n } : { e: 'birth' };
+    }
+    var c = pqwCut(s); if (c !== s) return { v: c || null, cut: true };
     return { v: /^(7-4\.\w+\.end|8-2\.\w+\.when)$/.test(k) ? pqwYm(s) : s };
   }
   if (d.t !== 'n' && d.t !== 'y') return { e: 'num' };
-  s = pqwFlat(s); if (s === '') return { v: null };
+  s = pqwFlat(s); if (s === '') return { v: null }; if (s === PQW_ID) return { e: 'id' };
   if (s === '?' && !as) return { v: '?' };
   if (d.t === 'y') { s = pqwTight(s).replace(/년$/, ''); n = /^\d{4}$/.test(s) ? +s : NaN; return n >= 1900 && n <= 2200 ? { v: n } : { e: 'year' }; }
   var u = as ? '%' : pqwUnit(k);
   if (u === '만 원') { n = pqwWon(s); return n >= 0 && n <= 1e9 ? { v: n } : { e: 'won' }; }
   s = pqwTight(s);
-  if (u === '%') { n = pqwPlain(s.replace(/(%|퍼센트|프로)$/, '')); return n >= 0 && n <= (as ? 20 : 100) ? { v: n } : { e: 'pct' }; }
-  if (u === '세') s = s.replace(/[세살]$/, ''); else if (u && s.slice(-u.length) === u) s = s.slice(0, -u.length);
+  if (u === '%') { var rate = /^6-1\.\w+\.rate$/.test(k); n = pqwPlain(s.replace(/(%|퍼센트|프로)$/, '')); return n >= 0 && n <= (as ? 20 : rate ? 30 : 100) ? { v: n } : { e: rate ? 'rate' : 'pct' }; }
+  if (u === '월') { n = pqwPlain(s.replace(/월$/, '')); return n >= 1 && n <= 12 && n % 1 === 0 ? { v: n } : { e: 'mon' }; }
+  if (pqwDot3(s)) return { e: 'num' };
+  if (u === '세') { n = pqwPlain(s.replace(/[세살]$/, '')); return n >= 0 && n <= 120 ? { v: n } : { e: 'age' }; }   /* 「1966」처럼 연도를 적으면 앱이 다른 나이로 바꾼다 */
+  if (u && s.slice(-u.length) === u) s = s.slice(0, -u.length);
   n = pqwPlain(s); return n >= 0 && n <= 1e9 ? { v: n } : { e: 'num' };
 }
-/* 못 읽은 글(bad)은 답에 넣지 않고 따로 둔다 — 칸에 그대로 보이고, 임시 저장에 남고, 보내는 답에는 실리지 않는다 */
-function pqwKeep(st, k, raw, e) { if (e && e !== 'id') { if (!st.bad) st.bad = {}; st.bad[k] = String(raw).slice(0, 200); } else if (st.bad) delete st.bad[k]; }
+/* 못 읽은 글(bad)은 답에 넣지 않고 따로 둔다 — 칸에 그대로 보이고, 임시 저장에 남고, 보내는 답에는 실리지 않는다. 주민등록번호 꼴은 글 대신 표시(PQW_ID)만 둔다 */
+function pqwKeep(st, k, raw, e) { if (e) { if (!st.bad) st.bad = {}; st.bad[k] = e === 'id' ? PQW_ID : String(raw).slice(0, 200); } else if (st.bad) delete st.bad[k]; }
 /* 고칠 칸 — 못 읽은 글이 있는 칸(「해당 없음」으로 둔 문항은 뺀다) */
 function pqwBad(st, sec) { var X = _pqIndex(); return Object.keys((st && st.bad) || {}).filter(function (k) { if (!X.key[k]) return false; var q = X.key[k].q, s = X.q[q].sec; return !st.na[q] && !st.na[s] && (!sec || s === sec); }); }
 /* 한 칸 적기 — 돌려주는 값: 'ok' 또는 pqwRead 의 까닭(못 읽음 → 답은 비우고 적은 글은 bad 에 둔다) */
@@ -437,10 +497,21 @@ function pqwSet(st, k, raw) {
   if (r.e || r.v === null) delete st.a[k]; else st.a[k] = r.v;
   pqwKeep(st, k, raw, r.e); return r.e || 'ok';
 }
-/* 답을 적은 칸의 「해당 없음」(문항 · 절)을 푼다 — 켜진 채 적은 답은 앱 계산에서 빠지기 때문이다. 푼 것이 있으면 true */
-function pqwFree(st, k) {
-  var X = _pqIndex(), d = X.key[k]; if (!d || (st.a[k] == null && !(st.bad && st.bad[k]))) return false;
-  var on = !!(st.na[d.q] || st.na[X.q[d.q].sec]); delete st.na[d.q]; delete st.na[X.q[d.q].sec]; return on;
+/* 답을 적은 칸의 「해당 없음」(문항 · 절)을 푼다 — 켜진 채 적은 답은 앱 계산에서 빠지기 때문이다. 푼 번호들을 돌려준다
+   typing = 적는 중: 읽힌 답이 있을 때만 푼다. 칸을 떠난 뒤에는 못 읽은 글도 푼다(고칠 칸으로 서야 하기 때문이다) */
+function pqwFree(st, k, typing) {
+  var X = _pqIndex(), d = X.key[k]; if (!d || (st.a[k] == null && (typing || !(st.bad && st.bad[k])))) return [];
+  return [d.q, X.q[d.q].sec].filter(function (id) { if (!st.na[id]) return false; delete st.na[id]; return true; });
+}
+/* 답 때문에 풀린 번호 — freed = { 번호: 1 }. 그 문항(절이면 그 절)에 답도 고칠 칸도 하나도 남지 않았을 때만 「해당 없음」으로 되돌리고 그 번호들을 돌려준다
+   전부터 있던 답이 남아 있으면 되돌리지 않는다 — 되돌리면 그 답이 앱 계산에서 빠진다. 스스로 「해당 없음」인 문항의 답은 이미 빠져 있으므로 세지 않는다 */
+function pqwBack(st, freed) {
+  var X = _pqIndex();
+  return Object.keys(freed).filter(function (id) {
+    var left = function (o) { return Object.keys(o || {}).some(function (k) { var d = X.key[k]; return !!d && o[k] != null && (d.q === id || (X.q[d.q].sec === id && !st.na[d.q])); }); };
+    if (left(st.a) || left(st.bad)) return false;
+    st.na[id] = 1; return true;
+  });
 }
 /* 모름 — 숫자·연도 칸만. 켜면 「?」, 끄면 빈칸 */
 function pqwUnk(st, k, on) {
@@ -490,37 +561,50 @@ function pqwText(st, today) {
 }
 function pqwFileName(today) { return '준비질문서_답_' + String(_pqYMD(today) || '').replace(/-/g, '') + '.json'; }
 /* 임시 저장 글 ↔ 상태 */
-function pqwDraftOut(st, page) {
-  var o = { form: PQW_FORM, page: page | 0, prepQ: prepqClean(st) || pqwNew() };
+/* 숫자 답을 칸에 적는 글 — 다시 읽어도 같은 값이다. 98.765 는 98.7650 으로(점 뒤 세 자리는 뜻이 갈린다 — pqwDot3) */
+function pqwShow(k, v) { return typeof v === 'number' && !/^as\./.test(k) && pqwUnit(k) !== '%' && pqwDot3(String(v)) ? v + '0' : String(v); }
+/* cut = 번호를 걷었는데 아직 알리지 못했다 → 이어서 쓸 때 알린다 */
+function pqwDraftOut(st, page, cut) {
+  var o = { form: PQW_FORM, page: page | 0, prepQ: prepqClean(st) || pqwNew() }; if (cut) o.cut = 1;
   if (st && st.bad && Object.keys(st.bad).length) o.bad = st.bad;
   return JSON.stringify(o);
 }
 function pqwDraftIn(raw) {
   var o = null; try { o = JSON.parse(String(raw || '')); } catch (_) { return null; }
   var Q = (o && o.form === PQW_FORM) ? prepqClean(o) : null; if (!Q) return null;
-  Object.keys(Q.a).forEach(function (k) { if (/^2-1\.\w+\.birth$/.test(k)) pqwSet(Q, k, Q.a[k]); });   /* 앞 판이 적은 글 그대로 둔 생년월일도 읽는다 */
-  var b = (o.bad && typeof o.bad === 'object') ? o.bad : {};
-  Object.keys(b).forEach(function (k) { if (typeof b[k] !== 'string') return; var r = pqwRead(k, b[k]); if (r.e && r.e !== 'id' && (/^as\./.test(k) || _pqIndex().key[k])) pqwKeep(Q, k, b[k], r.e); });
+  /* 앞 판이 적은 답과 못 읽은 글을 지금 규칙으로 다시 읽는다(금액은 이미 만 원 숫자라 그대로 둔다). cut = 글에서 주민등록번호를 걷었다 */
+  var X = _pqIndex(), cut = false, b = (o.bad && typeof o.bad === 'object') ? o.bad : {};
+  Object.keys(Q.a).forEach(function (k) { var t = X.key[k].t; if (t === 't' || t === 'y' || (t === 'n' && pqwUnit(k) !== '만 원')) { var s = pqwShow(k, Q.a[k]); cut = !!pqwRead(k, s).cut || cut; pqwSet(Q, k, s); } });
+  Object.keys(b).forEach(function (k) {
+    if (typeof b[k] !== 'string') return; var as = /^as\.(\w+)$/.exec(k);
+    if (as) { if (Q.as[as[1]] == null) pqwAs(Q, as[1], b[k]); } else if (X.key[k] && Q.a[k] == null) { cut = !!pqwRead(k, b[k]).cut || cut; pqwSet(Q, k, b[k]); }
+  });
   if (!pqwKept(Q)) return null;
-  return { st: Q, page: (o.page | 0) > 0 ? (o.page | 0) : 0 };
+  return { st: Q, page: (o.page | 0) > 0 ? (o.page | 0) : 0, cut: cut || o.cut === 1 };
 }
-/* 임시 저장할 것이 있는가 — 답이거나 못 읽은 글 */
-function pqwKept(st) { return pqwHasAny(st) || Object.keys((st && st.bad) || {}).length > 0; }
-/* 두 창에서 적은 답 합치기 — 이 창이 마지막으로 본 것(base)과 달라진 칸만 이 창 값(mine), 나머지는 다른 창 값(theirs) */
+/* 임시 저장할 것이 있는가 — 답 · 못 읽은 글 · 날짜 두 칸 · 가정 칸 */
+function pqwKept(st) { return pqwHasAny(st) || !!(st && (st.asOf || st.meet)) || Object.keys((st && st.bad) || {}).length + Object.keys((st && st.as) || {}).length > 0; }
+/* 두 창에서 적은 답 합치기 — 이 창이 마지막으로 본 것(base)과 달라진 칸만 이 창 값(mine), 나머지는 다른 창 값(theirs). 답과 못 읽은 글은 한 칸으로 묶어 고른다 */
 function pqwMerge(base, mine, theirs) {
-  var out = pqwNew(), J = JSON.stringify; base = base || pqwNew(); theirs = theirs || pqwNew(); out.bad = {};
+  var out = pqwNew(), J = JSON.stringify, X = _pqIndex(); base = base || pqwNew(); theirs = theirs || pqwNew(); out.bad = {};
+  var val = function (s, k) { return /^as\./.test(k) ? (s.as || {})[k.slice(3)] : (s.a || {})[k]; }, bad = function (s, k) { return (s.bad || {})[k]; }, cell = function (s, k) { return J([val(s, k), bad(s, k)]); };
   ['asOf', 'meet'].forEach(function (k) { out[k] = mine[k] !== base[k] ? mine[k] : theirs[k]; });
-  ['a', 'na', 'docs', 'as', 'bad'].forEach(function (g) {
+  ['na', 'docs'].forEach(function (g) {
     var b = base[g] || {}, m = mine[g] || {}, t = theirs[g] || {};
     Object.keys(Object.assign({}, m, t)).forEach(function (k) { var v = J(m[k]) !== J(b[k]) ? m[k] : t[k]; if (v !== undefined) out[g][k] = v; });
   });
-  Object.keys(out.bad).forEach(function (k) { if (out.a[k] !== undefined) delete out.bad[k]; });
+  var ks = {}; [mine, theirs].forEach(function (s) { Object.keys(s.a || {}).concat(Object.keys(s.bad || {}), Object.keys(s.as || {}).map(function (k) { return 'as.' + k; })).forEach(function (k) { ks[k] = 1; }); });
+  Object.keys(ks).forEach(function (k) {
+    var my = cell(mine, k) !== cell(base, k), s = my ? mine : theirs, v = val(s, k), w = bad(s, k), d = X.key[k];
+    if (v !== undefined) { if (d) out.a[k] = v; else out.as[k.slice(3)] = v; } else if (w !== undefined) out.bad[k] = w; else return;
+    if (my && d) [d.q, X.q[d.q].sec].forEach(function (id) { if (!(mine.na || {})[id]) delete out.na[id]; });   /* 이 창에서 방금 적은 답은 다른 창의 「해당 없음」에 묻히지 않는다 */
+  });
   return out;
 }
 /* 만 원 금액을 읽는 글 — 1,000만 원부터(단위 실수를 눈으로 잡는다). 250000 → 「25억 원」 · 12500 → 「1억 2,500만 원」 */
 function pqwKor(n) {
   if (typeof n !== 'number' || !isFinite(n) || n < 1000) return '';
-  var eok = Math.floor(n / 10000), man = Math.round((n - eok * 10000) * 100) / 100;
+  n = Math.round(n * 100) / 100; var eok = Math.floor(n / 10000), man = Math.round((n - eok * 10000) * 100) / 100;
   var f = function (x) { return Number(x).toLocaleString('ko-KR', { maximumFractionDigits: 2 }); };
   return (eok ? f(eok) + '억' : '') + (man ? (eok ? ' ' : '') + f(man) + '만' : '') + ' 원';
 }
@@ -529,40 +613,47 @@ function pqwKor(n) {
 /* ── 화면층 ─────────────────────────────────────────────────────────────── */
 (function () {
   'use strict';
-  var T = PQW_TXT, X = _pqIndex(), ST = pqwNew(), PAGE = 0, DRAFT = null, SEEN = null, PASSED = '', storeBad = false, saveT = 0;
+  var T = PQW_TXT, X = _pqIndex(), ST = pqwNew(), PAGE = 0, DRAFT = null, SEEN = null, PASSED = '', FREED = {}, DIRTY = null, BUSY = false, CUT = false, storeBad = false, saveT = 0;
   var PAGES = ['start'].concat(PREPQ_DEF.map(function (S) { return S[0]; }), ['docs', 'send']);
   var view = document.getElementById('view'), bPrev = document.getElementById('b-prev'), bNext = document.getElementById('b-next');
   var ST_TXT = { ans: '적음', unk: '모름', na: '해당 없음', blank: '빈칸', fix: '고칠 칸' };
-  var ERR = { num: T.msg.eNum, won: T.msg.eWon, pct: T.msg.ePer, year: T.msg.eYear, birth: T.msg.eBirth, id: T.msg.eId };
+  var ERR = { num: T.msg.eNum, won: T.msg.eWon, pct: T.msg.ePer, rate: T.msg.eRate, ymd: T.msg.eYmd, year: T.msg.eYear, birth: T.msg.eBirth, id: T.msg.eIdNum, age: T.msg.eAge, mon: T.msg.eMon };
 
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function p2(n) { return (n < 10 ? '0' : '') + n; }
   function today() { var d = new Date(); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
   function fid(k) { return 'f-' + String(k).replace(/\./g, '_'); }
   function hints(keys) { return keys.map(function (k) { return '<p class="hint">' + esc(T.hint[k]) + '</p>'; }).join(''); }
-  function toast(msg) { var t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._h); toast._h = setTimeout(function () { t.classList.remove('on'); }, 3200); }
+  /* 알림 — 한 번 누를 때 둘이 겹치면(번호를 걷음 + 고칠 칸이 있음) 뒤의 것이 앞의 것을 덮지 않게 이어 보이고, 그만큼 오래 둔다 */
+  var SAID = [];
+  function toast(msg) {
+    var t = document.getElementById('toast'); if (SAID.indexOf(msg) < 0) SAID.push(msg); clearTimeout(toast._n); toast._n = setTimeout(function () { SAID = []; }, 60);
+    t.textContent = SAID.join(' '); t.classList.add('on'); clearTimeout(toast._h); toast._h = setTimeout(function () { t.classList.remove('on'); }, 3200 + 2400 * (SAID.length - 1));
+  }
   function rowName(r) { return /^\d+$/.test(r[1]) ? r[1] + '번' : r[1]; }
 
   /* 못 읽은 글 — 칸에 그대로 다시 보이고 까닭을 붙인다 */
   function raw(k) { return ST.bad ? ST.bad[k] : undefined; }
-  function errOf(k) { return raw(k) === undefined ? '' : ERR[pqwRead(k, raw(k)).e] || ''; }
-  function fixIn(pre) { return pqwBad(ST).some(function (k) { return k.indexOf(pre + '.') === 0; }); }
-  function qSt(S, q) { return fixIn(q) ? 'fix' : S.byQ[q]; }
+  function errOf(k) { if (raw(k) === undefined) return ''; var e = pqwRead(k, raw(k)).e; return e === 'id' && /\.birth$/.test(k) ? T.msg.eId : e !== 'id' && /^as\./.test(k) ? T.msg.ePct : ERR[e] || ''; }
+  /* 칸에 보일 글 */
+  function shown(k) { var r = raw(k), as = /^as\./.test(k), v = as ? ST.as[k.slice(3)] : ST.a[k]; return r !== undefined ? (r === PQW_ID ? '' : r) : v == null || v === '?' ? '' : pqwShow(k, v); }
+  function fixIn(pre, skip) { return pqwBad(ST).some(function (k) { return k !== skip && k.indexOf(pre + '.') === 0; }); }   /* skip = 지금 적는 칸 */
+  function qSt(S, q, skip) { return fixIn(q, skip) ? 'fix' : S.byQ[q]; }
 
   /* ── 칸 그리기 ── */
   function hNum(k, label, unit, t, aria) {
     var v = ST.a[k], unk = v === '?', num = (typeof v === 'number') ? v : null;
     return '<div class="f" data-f="' + k + '">' + (label ? '<label class="fl" for="' + fid(k) + '">' + esc(label) + '</label>' : '')
       + '<div class="fr"><input type="text" inputmode="' + (t === 'y' ? 'numeric' : 'decimal') + '" autocomplete="off" class="in num' + (errOf(k) ? ' bad' : '') + '" id="' + fid(k) + '" data-k="' + k + '"' + (label ? '' : ' aria-label="' + esc(aria) + '"')
-      + ' placeholder="' + (unk ? esc(T.btn.unk) : '') + '" value="' + esc(raw(k) !== undefined ? raw(k) : num == null ? '' : num) + '">'
+      + ' placeholder="' + (unk ? esc(T.btn.unk) : '') + '" value="' + esc(shown(k)) + '">'
       + '<span class="unit">' + esc(unit || (t === 'y' ? '년' : '')) + '</span>'
       + '<button type="button" class="unk' + (unk ? ' on' : '') + '" data-unk="' + k + '" aria-pressed="' + (unk ? 'true' : 'false') + '" aria-label="' + esc((label || aria) + ' ' + T.btn.unk) + '">' + esc(T.btn.unk) + '</button></div>'
       + '<div class="fread">' + esc(unit === '만 원' && num != null ? pqwKor(num) : '') + '</div><div class="ferr" role="alert">' + esc(errOf(k)) + '</div></div>';
   }
   function hText(k, label, aria, ph) {
-    var v = raw(k) !== undefined ? raw(k) : ST.a[k], at = ' class="in' + (errOf(k) ? ' bad' : '') + '" id="' + fid(k) + '" data-k="' + k + '" maxlength="200" autocomplete="off"' + (label ? '' : ' aria-label="' + esc(aria) + '"') + (ph ? ' placeholder="' + esc(ph) + '"' : '');
+    var v = shown(k), at = ' class="in' + (errOf(k) ? ' bad' : '') + '" id="' + fid(k) + '" data-k="' + k + '" maxlength="200" autocomplete="off"' + (label ? '' : ' aria-label="' + esc(aria) + '"') + (ph ? ' placeholder="' + esc(ph) + '"' : '');
     return '<div class="f" data-f="' + k + '">' + (label ? '<label class="fl" for="' + fid(k) + '">' + esc(label) + '</label>' : '')
-      + (PQW_LONG.indexOf(k) >= 0 ? '<textarea rows="3"' + at + '>' + esc(v == null ? '' : v) + '</textarea>' : '<input type="text"' + at + ' value="' + esc(v == null ? '' : v) + '">') + '<div class="ferr" role="alert">' + esc(errOf(k)) + '</div></div>';
+      + (PQW_LONG.indexOf(k) >= 0 ? '<textarea rows="3"' + at + '>' + esc(v) + '</textarea>' : '<input type="text"' + at + ' value="' + esc(v) + '">') + '<div class="ferr" role="alert">' + esc(errOf(k)) + '</div></div>';
   }
   function hChips(k, label, opts, multi, aria) {
     var v = ST.a[k];
@@ -626,12 +717,12 @@ function pqwKor(n) {
       + PREPQ_DOCS.map(function (d) { return '<label class="doc"><input type="checkbox" data-doc="' + d[0] + '"' + (ST.docs[d[0]] ? ' checked' : '') + '><span><span class="doc-t">' + esc(d[1]) + '</span><br><span class="doc-w">찾는 곳 · ' + esc(PQW_DOCWHERE[d[0]] || '') + '</span></span></label>'; }).join('') + '</div>';
   }
   function hSend() {
-    var as = ST.as || {}, asF = function (k, lab) { return '<div class="f"><label class="fl" for="as-' + k + '">' + lab + '</label><div class="fr"><input type="text" inputmode="decimal" autocomplete="off" class="in num' + (errOf('as.' + k) ? ' bad' : '') + '" id="as-' + k + '" data-as="' + k + '" value="' + esc(raw('as.' + k) !== undefined ? raw('as.' + k) : as[k] == null ? '' : as[k]) + '"><span class="unit">%</span></div><div class="ferr" role="alert">' + (errOf('as.' + k) ? esc(T.msg.ePct) : '') + '</div></div>'; };
+    var asF = function (k, lab) { return '<div class="f"><label class="fl" for="as-' + k + '">' + lab + '</label><div class="fr"><input type="text" inputmode="decimal" autocomplete="off" class="in num' + (errOf('as.' + k) ? ' bad' : '') + '" id="as-' + k + '" data-as="' + k + '" value="' + esc(shown('as.' + k)) + '"><span class="unit">%</span></div><div class="ferr" role="alert">' + esc(errOf('as.' + k)) + '</div></div>'; };
     return '<h2 tabindex="-1">' + esc(T.head.send) + '</h2>'
       + '<div class="sec"><div class="stats" id="stats"></div><div id="blanks"></div></div>'
       + '<div class="sec"><h3>' + esc(T.head.sec) + '</h3><div class="gos" id="secs"></div></div>'
-      + '<div class="sec"><div class="f"><label class="fl" for="d-asOf">작성일</label><input type="date" class="in" id="d-asOf" data-d="asOf" value="' + esc(ST.asOf) + '">' + hints(['asOf']) + '</div>'
-      + '<div class="f"><label class="fl" for="d-meet">미팅 예정일</label><input type="date" class="in" id="d-meet" data-d="meet" value="' + esc(ST.meet) + '"></div>'
+      + '<div class="sec"><div class="f"><label class="fl" for="d-asOf">작성일</label><input type="date" max="2099-12-31" class="in" id="d-asOf" data-d="asOf" value="' + esc(ST.asOf) + '">' + hints(['asOf']) + '</div>'
+      + '<div class="f"><label class="fl" for="d-meet">미팅 예정일</label><input type="date" max="2099-12-31" class="in" id="d-meet" data-d="meet" value="' + esc(ST.meet) + '"></div>'
       + '<details class="more"' + (['inf', 'ret', 'pre'].some(function (k) { return errOf('as.' + k); }) ? ' open' : '') + '><summary>' + esc(T.head.as) + '</summary>' + hints(['as1', 'as2']) + asF('inf', '물가 상승률') + asF('ret', '은퇴 뒤 운용 수익률') + asF('pre', '은퇴 전 운용 수익률') + '</details></div>'
       + '<div class="sec"><h3>' + esc(T.head.out) + '</h3><ol class="how"><li>' + esc(T.hint.copy1) + '</li><li>' + esc(T.hint.copy2) + '</li></ol>'
       + '<button type="button" class="btn pri" data-act="copy">' + esc(T.btn.copy) + '</button><button type="button" class="btn" data-act="file">' + esc(T.btn.file) + '</button>'
@@ -658,28 +749,42 @@ function pqwKor(n) {
     document.getElementById('prog-label').textContent = (PAGE + 1) + '/' + PAGES.length + '쪽 · 적은 문항 ' + (S.total - S.blank) + '/' + S.total;
     document.getElementById('prog-fill').style.width = Math.round((PAGE + 1) / PAGES.length * 100) + '%';
   }
+  /* keep = 같은 쪽을 다시 그린다(다른 창의 답을 합친 때) — 적던 글 · 커서 · 열어 둔 줄을 그대로 둔다. BUSY 동안 사라지는 옛 칸이 내는 알림은 듣지 않는다 */
   function render(focusQ, keep) {
-    var p = PAGES[PAGE], y0 = window.pageYOffset, act = keep && document.activeElement ? document.activeElement.id : '';
-    view.innerHTML = p === 'start' ? hStart() : p === 'docs' ? hDocs() : p === 'send' ? hSend() : hSec(p);
+    var p = PAGES[PAGE], y0 = window.pageYOffset, el = keep ? document.activeElement : null, act = el ? el.id : '', kk = el ? keyOf(el) : '', was = null;
+    var rows = keep ? [].map.call(view.querySelectorAll('details'), function (d) { return d.open; }) : [];
+    if (kk) { was = { v: el.value, d: DIRTY === el }; try { was.s = el.selectionStart; was.e = el.selectionEnd; } catch (_) {} }
+    var h1 = p === 'start' ? hStart() : p === 'docs' ? hDocs() : p === 'send' ? hSend() : hSec(p);
+    BUSY = true; try { view.innerHTML = h1; } finally { BUSY = false; DIRTY = null; }
     if (p === 'send') refreshSend();
     bPrev.textContent = T.btn.prev; bPrev.hidden = PAGE === 0;
     bNext.textContent = PAGE === 0 ? T.btn.start : T.btn.next; bNext.hidden = PAGE === PAGES.length - 1 || (PAGE === 0 && !!DRAFT);
     paintProg();
-    if (keep) { window.scrollTo(0, y0); var ae = act && document.getElementById(act); if (ae) try { ae.focus({ preventScroll: true }); } catch (_) {} return; }
+    if (keep) {
+      var ds = view.querySelectorAll('details'); if (ds.length === rows.length) rows.forEach(function (o, i) { if (o) ds[i].open = true; });
+      window.scrollTo(0, y0); var ae = act && document.getElementById(act); if (!ae) return;
+      if (was && holds(kk, was.v)) { ae.value = was.v; if (was.d) DIRTY = ae; }
+      try { ae.focus({ preventScroll: true }); if (was && was.s != null) ae.setSelectionRange(was.s, was.e); } catch (_) {} return;
+    }
     var q = focusQ ? view.querySelector('.q[data-q="' + focusQ + '"]') : null;
     if (q) { q.scrollIntoView({ block: 'start' }); window.scrollBy(0, -120); q.classList.add('flash'); setTimeout(function () { q.classList.remove('flash'); }, 1600); var fi = q.querySelector('.in.bad') || q.querySelector('input,textarea,button.chip'); if (fi) try { fi.focus({ preventScroll: true }); } catch (_) {} }
     else { window.scrollTo(0, 0); var h = view.querySelector('h2'); if (h) try { h.focus({ preventScroll: true }); } catch (_) {} }
   }
-  function go(n, focusQ) { PASSED = ''; PAGE = Math.max(0, Math.min(PAGES.length - 1, n)); render(focusQ); save(true); }
+  function go(n, focusQ) { settle(false); PASSED = ''; PAGE = Math.max(0, Math.min(PAGES.length - 1, n)); render(focusQ); save(true); }
 
   /* ── 임시 저장 — 이 기기 안(localStorage)에만. SEEN = 이 창이 마지막으로 읽거나 쓴 글 ──
      저장된 글이 SEEN 과 다르면 다른 창이 바꾼 것이다 → 덮지 않고 합친다. 시작 쪽에서 「이어서 쓰기」를 고르기 전에는 쓰지도 지우지도 않는다 */
   function sync(now) {
     if (now === SEEN) return;
-    if (DRAFT || (PAGE === 0 && !pqwKept(ST))) { DRAFT = pqwDraftIn(now); SEEN = now; if (PAGE === 0) render(null, true); return; }
-    var was = pqwDraftOut(ST, 0), b = pqwDraftIn(SEEN), t = pqwDraftIn(now);
-    ST = pqwMerge(b && b.st, ST, t && t.st); SEEN = now;
-    if (pqwDraftOut(ST, 0) !== was) { render(null, true); toast(T.msg.other); }
+    if (now === PQW_GONE) {   /* 다른 창에서 「답 모두 지우기」나 「새로 쓰기」를 눌렀다 */
+      SEEN = now; if (!DRAFT && !pqwKept(ST)) return;
+      clearTimeout(saveT); ST = pqwNew(); DRAFT = null; FREED = {}; render(null, true); return toast(T.msg.okErase);
+    }
+    var t = now === PQW_EMPTY ? { st: pqwNew() } : pqwDraftIn(now); if (!t) { SEEN = now; return; }   /* 저장 글이 없어졌거나 읽을 수 없다 — 고객이 지운 것이 아니므로 이 창의 답을 지킨다 */
+    if (DRAFT || (PAGE === 0 && !pqwKept(ST))) { DRAFT = now === PQW_EMPTY ? null : t; SEEN = now; if (PAGE === 0) render(null, true); return; }
+    var was = pqwDraftOut(ST, 0), b = pqwDraftIn(SEEN);
+    ST = pqwMerge(b && b.st, ST, t.st); SEEN = now;
+    if (pqwDraftOut(ST, 0) !== was) { FREED = {}; render(null, true); toast(T.msg.other); }
   }
   function store(fn) { try { fn(); } catch (_) { if (!storeBad) { storeBad = true; toast(T.msg.eStore); } } }
   function look() { store(function () { sync(localStorage.getItem(PQW_DRAFT)); }); }
@@ -687,76 +792,109 @@ function pqwKor(n) {
     clearTimeout(saveT);
     var run = function () { store(function () {
       sync(localStorage.getItem(PQW_DRAFT)); if (DRAFT) return;
-      if (!pqwKept(ST)) { if (SEEN !== null) { localStorage.removeItem(PQW_DRAFT); SEEN = null; } return; }
-      var s = pqwDraftOut(ST, PAGE); if (s !== SEEN) { localStorage.setItem(PQW_DRAFT, s); SEEN = s; }
+      if (!pqwKept(ST)) { if (pqwDraftIn(SEEN)) { localStorage.setItem(PQW_DRAFT, PQW_EMPTY); SEEN = PQW_EMPTY; } return; }
+      var s = pqwDraftOut(ST, PAGE, CUT); if (s !== SEEN) { localStorage.setItem(PQW_DRAFT, s); SEEN = s; }
     }); };
     if (now) run(); else saveT = setTimeout(run, 400);
   }
-  function wipe() { clearTimeout(saveT); ST = pqwNew(); DRAFT = null; store(function () { localStorage.removeItem(PQW_DRAFT); }); SEEN = null; }
-  /* 배지 · 「해당 없음」 표시를 상태에 맞춘다. typing = 적는 중(고칠 칸 표시는 칸을 떠날 때 한다) */
-  function paintNa(typing) {
+  /* 지우기 — 답 자리에 「지웠다」는 표지만 남긴다 */
+  function wipe() {
+    clearTimeout(saveT); ST = pqwNew(); DRAFT = null; FREED = {}; DIRTY = null; CUT = false; SEEN = null;
+    store(function () { try { localStorage.setItem(PQW_DRAFT, PQW_GONE); SEEN = PQW_GONE; } catch (_) { localStorage.removeItem(PQW_DRAFT); } });
+  }
+  /* ── 누르는 동안에는 화면을 고치지 않는다 ──
+     칸을 떠나며 까닭 글이 생기면 그 아래 단추가 밀려, 막 누른 단추가 먹지 않는다. 답은 바로 적고 그림만 누름이 끝난 뒤에 고친다 */
+  var DOWN = false, WAIT = [], NAWAS = null;
+  function flush() { var w = WAIT; WAIT = []; w.forEach(function (f) { f(); }); }
+  function later(f) { WAIT.push(f); setTimeout(function () { if (!DOWN) flush(); }, 0); }
+  function lift() { DOWN = false; setTimeout(flush, 0); }
+  document.addEventListener('mousedown', function (e) { DOWN = !e.button; }, true);
+  /* 「해당 없음」은 누를 때 보이던 모습(NAWAS)에서 뒤집는다 — 칸을 떠나며 속으로 먼저 풀린 것을 다시 켜지 않는다 */
+  document.addEventListener('click', function (e) { var b = e.target && e.target.closest ? e.target.closest('[data-na]') : null; NAWAS = b ? b.getAttribute('aria-pressed') === 'true' : null; DOWN = false; flush(); }, true);
+  ['mouseup', 'dragend', 'contextmenu', 'touchcancel', 'pointercancel', 'keydown'].forEach(function (ev) { document.addEventListener(ev, lift, true); });
+  window.addEventListener('blur', lift);
+  /* 배지 · 「해당 없음」 표시를 상태에 맞춘다. skip = 지금 적는 칸(그 칸의 고칠 칸 표시만 칸을 떠날 때로 미룬다) */
+  function paintNa(skip) {
     var S = prepqStat(ST), pg = view.querySelector('.page'); if (!pg) return;
     pg.classList.toggle('secna', !!ST.na[pg.dataset.sec]);
-    [].forEach.call(view.querySelectorAll('.q'), function (c) { var q = c.dataset.q, s = typing ? S.byQ[q] : qSt(S, q), b = c.querySelector('.st'); c.classList.toggle('isna', !!ST.na[q]); b.className = 'st ' + s; b.textContent = ST_TXT[s]; });
+    [].forEach.call(view.querySelectorAll('.q'), function (c) { var q = c.dataset.q, s = qSt(S, q, skip), b = c.querySelector('.st'); c.classList.toggle('isna', !!ST.na[q]); b.className = 'st ' + s; b.textContent = ST_TXT[s]; });
     [].forEach.call(view.querySelectorAll('[data-na]'), function (b) { var on = !!ST.na[b.dataset.na]; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    [].forEach.call(view.querySelectorAll('details.rowc'), function (r) { var pre = r.dataset.row + '.', fx = fixIn(r.dataset.row, skip), has = Object.keys(ST.a).some(function (x) { return x.indexOf(pre) === 0; }), rs = r.querySelector('.rs'); rs.className = 'rs' + (fx ? ' fix' : has ? ' on' : ''); rs.textContent = fx ? ST_TXT.fix : has ? ST_TXT.ans : ST_TXT.blank; });
+    paintProg();
   }
-  function after(k, el, typing) {
-    if (k && pqwFree(ST, k)) toast(T.msg.naFree);
-    paintNa(typing);
-    var row = el && el.closest ? el.closest('details.rowc') : null;
-    if (row) { var pre = row.dataset.row, fx = !typing && fixIn(pre), has = fx || Object.keys(ST.a).some(function (x) { return x.indexOf(pre + '.') === 0; }), rs = row.querySelector('.rs'); rs.className = 'rs' + (fx ? ' fix' : has ? ' on' : ''); rs.textContent = fx ? ST_TXT.fix : has ? ST_TXT.ans : ST_TXT.blank; }
-    paintProg(); save();
+  /* 답이 바뀐 뒤 「해당 없음」 — 답이 들어오면 풀고, 답이 모두 지워지면 되돌린다. 방금 지운 칸의 문항과 절만 본다(다른 절을 적다가 되돌아오면 까닭을 모른다) */
+  function settleNa(k, typing) {
+    var ids = pqwFree(ST, k, typing); ids.forEach(function (id) { FREED[id] = 1; });
+    if (ids.length) return toast(T.msg.naFree);
+    if (typing) return;
+    var mine = {}; [X.key[k].q, X.q[X.key[k].q].sec].forEach(function (id) { if (FREED[id]) mine[id] = 1; });
+    var back = pqwBack(ST, mine); if (back.length) { back.forEach(function (id) { delete FREED[id]; }); toast(T.msg.naBack); }
   }
+  function after(k) { if (k) settleNa(k, false); paintNa(); save(); }
   function setErr(box, msg) { var e = box ? box.querySelector('.ferr') : null; if (e) e.textContent = msg || ''; }
 
   /* 적는 동안에는 읽힌 값만 보이고, 칸을 떠날 때(change) 읽은 꼴로 바꿔 적거나 고칠 길을 알린다 */
-  function typed(t, done) {
-    var k = t.dataset.k, box = t.closest('.f'), r = pqwSet(ST, k, t.value), ok = r === 'ok', v = ST.a[k];
-    if (ok || done) { setErr(box, ok ? '' : ERR[r]); t.classList.toggle('bad', !ok); }
-    if (done && r === 'id') t.value = '';
-    if (done && ok) t.value = v == null || v === '?' ? '' : v;
+  function paintCell(t, done) {
+    var k = keyOf(t), box = t.closest('.f'), v = ST.a[k], er = errOf(k), s = shown(k);
+    if (done || !er) { setErr(box, er); t.classList.toggle('bad', !!er); }
+    if (done && t.value !== s) t.value = s;
     var u = box.querySelector('.unk'); if (u) { var on = v === '?'; u.classList.toggle('on', on); u.setAttribute('aria-pressed', on ? 'true' : 'false'); t.placeholder = on ? T.btn.unk : ''; }
     var fr = box.querySelector('.fread'); if (fr) fr.textContent = (typeof v === 'number' && pqwUnit(k) === '만 원') ? pqwKor(v) : '';
-    after(k, t, !done);
   }
-  function typedAs(t, done) {
-    var r = pqwAs(ST, t.dataset.as, t.value), ok = r === 'ok', v = ST.as[t.dataset.as];
-    if (ok || done) { setErr(t.closest('.f'), ok ? '' : T.msg.ePct); t.classList.toggle('bad', !ok); }
-    if (done && ok) t.value = v == null ? '' : v;
-    refreshSend(); save();
+  /* 칸 하나의 열쇠 — 가정 칸은 as.inf 꼴 */
+  function keyOf(t) { var d = t && t.dataset; return !d ? '' : d.k || (d.as ? 'as.' + d.as : ''); }
+  function holds(k, v) { var r = pqwRead(k, v), x = /^as\./.test(k) ? ST.as[k.slice(3)] : ST.a[k]; return r.e ? raw(k) === (r.e === 'id' ? PQW_ID : String(v).slice(0, 200)) : r.v === null ? x == null && raw(k) === undefined : r.v === x; }
+  function put(t) { var k = keyOf(t); if (t.dataset.k) pqwSet(ST, k, t.value); else pqwAs(ST, t.dataset.as, t.value); return k; }
+  /* 적는 중(done 아님) — 답은 글자마다 적고, 고칠 칸 표시는 칸을 떠날 때로 미룬다. DIRTY = 적었지만 아직 떠나지 않은 칸 · CUT = 번호를 걷었지만 아직 알리지 않았다 */
+  function typed(t, done) {
+    var k = keyOf(t), as = !t.dataset.k, cut = !!pqwRead(k, t.value).cut; CUT = cut;
+    put(t); if (!as) settleNa(k, !done); save();
+    DIRTY = done ? null : t;
+    if (!done) { paintCell(t, false); return as ? refreshSend() : paintNa(k); }
+    later(function () {
+      if (DIRTY === t) return; if (cut) { CUT = false; toast(T.msg.cut); save(); }
+      if (!view.contains(t)) return; paintCell(t, true); if (as) refreshSend(); else paintNa();
+    });
+  }
+  /* 칸을 떠난 것이 아니라 창이 뒤로 갔다(다른 앱을 보러 감) — 칸의 글을 바꿔 적으면 돌아와 이어 적은 글이 다른 값이 된다(「1억 」 → 「10000」 + 「5000」) */
+  function away(t) { return !document.hasFocus() && document.activeElement === t; }
+  function leave(t) { if (!away(t)) return typed(t, true); DIRTY = t; settle(true); save(); }
+  /* 떠나지 않은 칸 마무리 — 쪽을 옮기거나 창이 숨거나 닫힐 때. hold = 돌아와 이어 적을 수 있으므로 칸의 글은 그대로 둔다 */
+  function settle(hold) {
+    var t = DIRTY; if (!t || !view.contains(t)) return; if (!hold) return typed(t, true);
+    var k = put(t); if (t.dataset.k) { settleNa(k, false); paintNa(); }
   }
   view.addEventListener('input', function (e) {
-    var t = e.target, d = t.dataset; if (!d) return;
-    if (d.k) typed(t, false); else if (d.as) typedAs(t, false);
+    var t = e.target, d = t.dataset; if (!d || BUSY) return;
+    if (keyOf(t)) { if (/^history/.test(e.inputType || '') && t.value === shown(keyOf(t))) return; typed(t, false); }   /* 되돌리기(Ctrl+Z)는 만지지 않은 칸에도 알림을 낸다 → 보이는 글이 그대로면 듣지 않는다 */
     else if (d.d) { pqwDate(ST, d.d, t.value); refreshSend(); save(); }
   });
   view.addEventListener('change', function (e) {
-    var t = e.target, d = t.dataset; if (!d) return;
-    if (d.k) typed(t, true); else if (d.as) typedAs(t, true);
+    var t = e.target, d = t.dataset; if (!d || BUSY) return;
+    if (keyOf(t)) leave(t);
     else if (d.doc) { pqwDoc(ST, d.doc, t.checked ? true : false); paintProg(); save(); }
-    else if (d.d) { pqwDate(ST, d.d, t.value); refreshSend(); save(); }
+    else if (d.d) { pqwDate(ST, d.d, t.value); later(refreshSend); save(); }
   });
+  /* 처음 글로 되돌려 적으면 브라우저가 change 를 내지 않는다 → 떠날 때 한 번 더 본다 */
+  view.addEventListener('focusout', function (e) { if (!BUSY && DIRTY && DIRTY === e.target) leave(DIRTY); });
   view.addEventListener('click', function (e) {
     var t = e.target && e.target.closest ? e.target.closest('button') : null; if (!t || t.disabled) return;
     var d = t.dataset, box = t.closest('.f');
     if (d.unk) {
-      var k = d.unk, on = ST.a[k] !== '?', inp = box.querySelector('input'); pqwUnk(ST, k, on);
-      if (on) { inp.value = ''; inp.classList.remove('bad'); setErr(box, ''); var fr = box.querySelector('.fread'); if (fr) fr.textContent = ''; }
-      inp.placeholder = on ? T.btn.unk : ''; t.classList.toggle('on', on); t.setAttribute('aria-pressed', on ? 'true' : 'false');
-      return after(k, t);
+      pqwUnk(ST, d.unk, ST.a[d.unk] !== '?'); paintCell(box.querySelector('input'), true); return after(d.unk);
     }
     if (d.c) {
       var kc = d.c, def = X.key[kc], r = pqwPick(ST, kc, d.v), v = ST.a[kc];
       setErr(box, r === 'full' ? T.msg.ePick : '');
       [].forEach.call(t.parentNode.querySelectorAll('.chip'), function (b) { var i = +b.dataset.v, o = def.t === 'm' ? (Array.isArray(v) && v.indexOf(i) >= 0) : v === i; b.classList.toggle('on', o); b.setAttribute('aria-pressed', o ? 'true' : 'false'); });
-      return after(kc, t);
+      return after(kc);
     }
     if (d.na) {
-      pqwNa(ST, d.na, !ST.na[d.na]); return after('', t);
+      delete FREED[d.na]; pqwNa(ST, d.na, NAWAS == null ? !ST.na[d.na] : !NAWAS); NAWAS = null; return after('');
     }
     if (d.go) { var sec = X.q[d.go].sec; return go(PAGES.indexOf(sec), d.go); }
     if (d.page) return go(PAGES.indexOf(d.page));
-    if (d.act === 'resume') { look(); if (DRAFT) { ST = DRAFT.st; var pg2 = DRAFT.page; DRAFT = null; toast(T.msg.okResume); go(pg2 > 0 && pg2 < PAGES.length ? pg2 : 1); } return; }
+    if (d.act === 'resume') { look(); if (DRAFT) { FREED = {}; ST = DRAFT.st; var pg2 = DRAFT.page, ct = DRAFT.cut; DRAFT = null; toast(ct ? T.msg.cut : T.msg.okResume); go(pg2 > 0 && pg2 < PAGES.length ? pg2 : 1); } return; }
     if (d.act === 'fresh') { if (window.confirm(T.msg.askFresh)) { wipe(); go(1); } return; }
     if (d.act === 'copy') return doCopy();
     if (d.act === 'file') return doFile();
@@ -771,10 +909,10 @@ function pqwKor(n) {
     PASSED = sig; var dt = bad.closest('details'); if (dt) dt.open = true;
     bad.scrollIntoView({ block: 'center' }); try { bad.focus({ preventScroll: true }); } catch (_) {} toast(T.msg.stop);
   });
-  window.addEventListener('pagehide', function () { save(true); });
+  window.addEventListener('pagehide', function () { settle(true); save(true); });
   window.addEventListener('pageshow', function (e) { if (e.persisted) look(); });
   window.addEventListener('storage', function (e) { if (e.key === null || e.key === PQW_DRAFT) look(); });
-  document.addEventListener('visibilitychange', function () { if (document.hidden) save(true); else look(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { settle(true); save(true); } else look(); });
 
   /* ── 내보내기 — 복사 · 파일 · 공유(기기의 공유 창). 이 쪽이 스스로 보내는 곳은 없다 ── */
   function say(msg, bad) { var e = document.getElementById('say'); if (e) { e.textContent = msg; e.className = 'say' + (bad ? ' bad' : ''); } toast(msg); }
