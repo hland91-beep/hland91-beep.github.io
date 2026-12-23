@@ -67,6 +67,7 @@
   .fread{font-size:16px;color:var(--p-d);font-weight:700;text-align:right;margin-top:4px;min-height:0;}
   .ferr{font-size:16px;color:var(--err);font-weight:700;margin-top:4px;}
   .ferr:empty,.fread:empty{display:none;}
+  .yes{display:block;width:100%;min-height:54px;margin-top:8px;padding:10px;border:2px solid var(--p);border-radius:11px;background:#fff;color:var(--p-d);font-size:18px;font-weight:800;cursor:pointer;}
 
   .chips{display:flex;flex-wrap:wrap;gap:8px;}
   .chip{flex:1 1 44%;min-height:54px;padding:10px 10px;border:2px solid var(--line);border-radius:11px;background:#fff;font-size:17px;font-weight:700;color:#3a3833;cursor:pointer;text-align:center;line-height:1.35;}
@@ -331,16 +332,16 @@ var PQW_DOCWHERE = {
 /* 화면 글 — 한 표에 모아 시험이 잰다: btn 8자 · hint 20자(공백 빼고) · msg 한 문장 35자 · 「~니다」 · 느낌표·이모지 0 */
 var PQW_TXT = {
   btn: { start: '질문서 쓰기', prev: '앞 쪽 보기', next: '다음 쪽 보기', resume: '이어서 쓰기', fresh: '새로 쓰기', unk: '모름', na: '해당 없음', secNa: '이 부분 해당 없음',
-    copy: '답 복사하기', file: '파일로 저장', share: '답 공유하기', erase: '답 모두 지우기' },
+    big: '금액 맞음', copy: '답 복사하기', file: '파일로 저장', share: '답 공유하기', erase: '답 모두 지우기' },
   hint: { know: '아는 만큼만 적습니다.', time: '20분쯤 걸립니다.', zero: '없으면 0을 적습니다.', unk: '모르면 「모름」을 누릅니다.', diff: '0과 모름은 다르게 셉니다.',
     na: '해당 없으면 「해당 없음」입니다.', money: '금액은 만 원 단위입니다.', noId: '주민등록번호는 적지 않습니다.', noAcct: '계좌번호는 적지 않습니다.', noHealth: '건강 상태도 적지 않습니다.',
     local: '답은 이 기기에만 저장합니다.', send: '마지막 쪽에서 직접 보냅니다.', rows: '해당하는 줄만 눌러 적습니다.', pick1: '하나만 고릅니다.', pickAll: '해당하는 것을 모두 고릅니다.',
-    naOn: '해당 없음으로 적었습니다.', naOff: '다시 누르면 풀립니다.', blankOk: '빈칸이 있어도 보내도 됩니다.', fix: '빨간 칸을 다시 적습니다.', fixNo: '고치지 않으면 빈칸으로 갑니다.', go: '번호를 누르면 그 쪽으로 갑니다.',
+    naOn: '해당 없음으로 적었습니다.', naOff: '다시 누르면 풀립니다.', blankOk: '빈칸이 있어도 보내도 됩니다.', fix: '빨간 칸을 다시 적습니다.', big: '맞는 금액이면 「금액 맞음」을 누릅니다.', fixNo: '고치지 않으면 빈칸으로 갑니다.', go: '번호를 누르면 그 쪽으로 갑니다.',
     as1: '받은 값이 있을 때만 적습니다.', as2: '비우면 상담사가 정합니다.', copy1: '「답 복사하기」를 누릅니다.', copy2: '상담사 대화창에 붙여 보냅니다.', docsSep: '서류는 대화창으로 따로 보냅니다.',
     manual: '글을 길게 눌러 모두 복사합니다.', fileAlt: '저장이 안 되면 복사를 씁니다.', doc1: '화면 사진이나 PDF 모두 됩니다.', doc2: '있는 것만 보냅니다.', doc3: '보낸 서류에 표시합니다.',
     doc4: '번호는 가리고 보내도 됩니다.', shared: '함께 쓰는 기기면 보낸 뒤 지웁니다.', asOf: '비우면 오늘 날짜로 적습니다.' },
   msg: { lead: '적어 주신 답으로 지금 상태와 할 일을 정리합니다.', draft: '적던 답이 이 기기에 남아 있습니다.',
-    eNum: '숫자로 읽지 못했습니다. 숫자만 적거나 「모름」을 누릅니다.', eWon: '금액을 읽지 못했습니다. 500이나 1억 5000만처럼 적습니다.', ePer: '0에서 100 사이가 아닙니다. 3.25처럼 적습니다.',
+    eNum: '숫자로 읽지 못했습니다. 숫자만 적거나 「모름」을 누릅니다.', eWon: '금액을 읽지 못했습니다. 500이나 1억 5000만처럼 적습니다.', eBig: '#이 맞습니까? 틀리면 만 원 단위로 다시 적습니다.', ePer: '0에서 100 사이가 아닙니다. 3.25처럼 적습니다.',
     eRate: '0에서 30 사이가 아닙니다. 3.25처럼 적습니다.',
     eBirth: '날짜로 읽지 못했습니다. 1974-06-15처럼 적습니다.', eYmd: '월과 일이 빠졌습니다. 1974-06-15처럼 적습니다.', eId: '주민등록번호는 적지 않습니다. 생년월일만 적습니다.', eIdNum: '주민등록번호는 적지 않습니다. 이 칸의 답만 적습니다.',
     eAge: '나이로 읽지 못했습니다. 62처럼 적습니다.', eMon: '1에서 12 사이가 아닙니다. 6처럼 적습니다.',
@@ -427,6 +428,9 @@ function pqwWon(raw) {
   var r = small(rest); if (!isFinite(r) || (e && (r >= 10000 || eok % 1))) return NaN;
   return Math.round((eok * 10000 + r) * 1e6) / 1e6;
 }
+/* 되묻는 금액 — 한 달 칸은 1억 원, 그 밖은 100억 원부터. 원 단위로 적은 글(3000000)을 만 원으로 읽으면 만 배가 된다 → 고객이 「금액 맞음」을 누르기 전에는 고칠 칸이다 */
+var PQW_MON = /^(?:1-2\.(?:amt|base)|1-4\.inc|3-1\.\w+\.(?:self|sp)|3-3\.\w+\.amt|4-3\.(?:fixed|loan)|4-4\.noran|5-2\.\w+\.rent|7-1\.(?:amt|spAmt)|7-2\.amt|7-4\.\w+\.(?:pay|recv)|7-6\.m(?:Pen|Irp)|9-3\.hi)$/;
+function pqwBig(k) { return PQW_MON.test(k) ? 10000 : 1000000; }
 /* 날짜 글 다듬기 — 구분 기호 둘레의 빈칸을 걷고, 숫자 사이에 남은 빈칸은 점으로 본다(「2005 3 1」 → 2005.3.1. 붙여 읽지 않는다) */
 function pqwDay(raw) { return pqwFlat(raw).replace(/ ?([.\-\/년월일]) ?/g, '$1').replace(/ ?생$/, '').replace(/ /g, '.'); }
 /* 생년월일 → 'YYYY-MM-DD' 또는 'YYYY'(앱이 받는 두 꼴). 못 읽거나 없는 날짜면 ''. 두 자리 연도는 올해보다 크면 1900년대 */
@@ -453,7 +457,7 @@ function pqwYm(s) {
 /* 한 사람의 생년월일 칸 — 번호 꼴에 적다 만 꼴(「660315-1」)까지 넓게 본다 */
 function pqwIsId(s) { return pqwRrn(s, true).length > 0 || /(?:^|\D)(?:19|20)?\d{2}(?: ?(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])|[-.\/년] ?\d{1,2} ?[-.\/월] ?\d{1,2}[.일]?) ?- ?[1-8*][\d*]*(?![\d.\-\/년월])/.test(pqwHalf(s)); }
 /* 한 칸 읽기 → { v: 값(비면 null) } 또는 { e: 까닭 }. 앱 그릇의 정규형(prepqClean)을 다시 거쳐도 바뀌지 않는 값만 낸다
-   까닭: 'num' 숫자 · 'won' 금액 · 'pct' 퍼센트 · 'rate' 대출 금리 · 'year' 연도 · 'birth' 생년월일 · 'ymd' 월·일 빠짐 · 'age' 나이 · 'mon' 월 · 'id' 주민등록번호 꼴. cut = 글에서 주민등록번호를 걷었다 */
+   까닭: 'num' 숫자 · 'won' 금액 · 'big' 되물을 금액(읽은 값 v 도 함께) · 'pct' 퍼센트 · 'rate' 대출 금리 · 'year' 연도 · 'birth' 생년월일 · 'ymd' 월·일 빠짐 · 'age' 나이 · 'mon' 월 · 'id' 주민등록번호 꼴. cut = 글에서 주민등록번호를 걷었다 */
 function pqwRead(k, raw) { var r = _pqwRead(k, raw), d = _pqIndex().key[k]; return r.e !== 'id' && !(d && d.t === 't') && pqwRrn(raw).length ? { e: 'id' } : r; }   /* 숫자 칸에 적은 번호도 남기지 않는다(「660315.1234567」은 숫자로 읽히므로 읽힌 값도 본다) */
 function _pqwRead(k, raw) {
   var as = /^as\.(inf|ret|pre)$/.test(k), d = as ? { t: 'n' } : _pqIndex().key[k]; if (!d) return { e: 'num' };
@@ -477,7 +481,7 @@ function _pqwRead(k, raw) {
   if (s === '?' && !as) return { v: '?' };
   if (d.t === 'y') { s = pqwTight(s).replace(/년$/, ''); n = /^\d{4}$/.test(s) ? +s : NaN; return n >= 1900 && n <= 2200 ? { v: n } : { e: 'year' }; }
   var u = as ? '%' : pqwUnit(k);
-  if (u === '만 원') { n = pqwWon(s); return n >= 0 && n <= 1e9 ? { v: n } : { e: 'won' }; }
+  if (u === '만 원') { n = pqwWon(s); return !(n >= 0 && n <= 1e9) ? { e: 'won' } : n >= pqwBig(k) ? { e: 'big', v: n } : { v: n }; }
   s = pqwTight(s);
   if (u === '%') { var rate = /^6-1\.\w+\.rate$/.test(k); n = pqwPlain(s.replace(/(%|퍼센트|프로)$/, '')); return n >= 0 && n <= (as ? 20 : rate ? 30 : 100) ? { v: n } : { e: rate ? 'rate' : 'pct' }; }
   if (u === '월') { n = pqwPlain(s.replace(/월$/, '')); return n >= 1 && n <= 12 && n % 1 === 0 ? { v: n } : { e: 'mon' }; }
@@ -497,6 +501,8 @@ function pqwSet(st, k, raw) {
   if (r.e || r.v === null) delete st.a[k]; else st.a[k] = r.v;
   pqwKeep(st, k, raw, r.e); return r.e || 'ok';
 }
+/* 되물은 금액이 맞다고 누름 — 고칠 칸의 글을 답으로 옮긴다. 답이 된 금액은 다시 열어도 되묻지 않는다(임시 저장은 금액을 다시 읽지 않는다) */
+function pqwYes(st, k) { var r = st.bad && st.bad[k] !== undefined ? pqwRead(k, st.bad[k]) : {}; if (r.e !== 'big') return false; st.a[k] = r.v; pqwKeep(st, k, '', ''); return true; }
 /* 답을 적은 칸의 「해당 없음」(문항 · 절)을 푼다 — 켜진 채 적은 답은 앱 계산에서 빠지기 때문이다. 푼 번호들을 돌려준다
    typing = 적는 중: 읽힌 답이 있을 때만 푼다. 칸을 떠난 뒤에는 못 읽은 글도 푼다(고칠 칸으로 서야 하기 때문이다) */
 function pqwFree(st, k, typing) {
@@ -565,7 +571,7 @@ function pqwFileName(today) { return '준비질문서_답_' + String(_pqYMD(toda
 function pqwShow(k, v) { return typeof v === 'number' && !/^as\./.test(k) && pqwUnit(k) !== '%' && pqwDot3(String(v)) ? v + '0' : String(v); }
 /* cut = 번호를 걷었는데 아직 알리지 못했다 → 이어서 쓸 때 알린다 */
 function pqwDraftOut(st, page, cut) {
-  var o = { form: PQW_FORM, page: page | 0, prepQ: prepqClean(st) || pqwNew() }; if (cut) o.cut = 1;
+  var o = { form: PQW_FORM, page: page | 0, prepQ: prepqClean(st) || pqwNew(), ask: 1 }; if (cut) o.cut = 1;   /* ask = 큰 금액을 되묻는 판이 적은 글 */
   if (st && st.bad && Object.keys(st.bad).length) o.bad = st.bad;
   return JSON.stringify(o);
 }
@@ -575,6 +581,7 @@ function pqwDraftIn(raw) {
   /* 앞 판이 적은 답과 못 읽은 글을 지금 규칙으로 다시 읽는다(금액은 이미 만 원 숫자라 그대로 둔다). cut = 글에서 주민등록번호를 걷었다 */
   var X = _pqIndex(), cut = false, b = (o.bad && typeof o.bad === 'object') ? o.bad : {};
   Object.keys(Q.a).forEach(function (k) { var t = X.key[k].t; if (t === 't' || t === 'y' || (t === 'n' && pqwUnit(k) !== '만 원')) { var s = pqwShow(k, Q.a[k]); cut = !!pqwRead(k, s).cut || cut; pqwSet(Q, k, s); } });
+  if (o.ask !== 1) Object.keys(Q.a).forEach(function (k) { if (typeof Q.a[k] === 'number' && pqwUnit(k) === '만 원' && Q.a[k] >= pqwBig(k)) pqwSet(Q, k, String(Q.a[k])); });   /* 되묻지 않던 판이 적은 큰 금액 — 이어서 쓸 때 되묻는다 */
   Object.keys(b).forEach(function (k) {
     if (typeof b[k] !== 'string') return; var as = /^as\.(\w+)$/.exec(k);
     if (as) { if (Q.as[as[1]] == null) pqwAs(Q, as[1], b[k]); } else if (X.key[k] && Q.a[k] == null) { cut = !!pqwRead(k, b[k]).cut || cut; pqwSet(Q, k, b[k]); }
@@ -595,7 +602,8 @@ function pqwMerge(base, mine, theirs) {
   });
   var ks = {}; [mine, theirs].forEach(function (s) { Object.keys(s.a || {}).concat(Object.keys(s.bad || {}), Object.keys(s.as || {}).map(function (k) { return 'as.' + k; })).forEach(function (k) { ks[k] = 1; }); });
   Object.keys(ks).forEach(function (k) {
-    var my = cell(mine, k) !== cell(base, k), s = my ? mine : theirs, v = val(s, k), w = bad(s, k), d = X.key[k];
+    var my = cell(mine, k) !== cell(base, k), s = my ? mine : theirs, v = val(s, k), w = bad(s, k), d = X.key[k], q = (d && v === undefined && w !== undefined) ? pqwRead(k, w) : {};
+    if (q.e === 'big' && q.v === (mine.a || {})[k]) v = q.v;   /* 이 창에서 이미 「금액 맞음」을 누른 그 금액이다 — 되묻지 않던 판의 창이 표지 없이 다시 저장해도 풀지 않는다 */
     if (v !== undefined) { if (d) out.a[k] = v; else out.as[k.slice(3)] = v; } else if (w !== undefined) out.bad[k] = w; else return;
     if (my && d) [d.q, X.q[d.q].sec].forEach(function (id) { if (!(mine.na || {})[id]) delete out.na[id]; });   /* 이 창에서 방금 적은 답은 다른 창의 「해당 없음」에 묻히지 않는다 */
   });
@@ -634,7 +642,8 @@ function pqwKor(n) {
 
   /* 못 읽은 글 — 칸에 그대로 다시 보이고 까닭을 붙인다 */
   function raw(k) { return ST.bad ? ST.bad[k] : undefined; }
-  function errOf(k) { if (raw(k) === undefined) return ''; var e = pqwRead(k, raw(k)).e; return e === 'id' && /\.birth$/.test(k) ? T.msg.eId : e !== 'id' && /^as\./.test(k) ? T.msg.ePct : ERR[e] || ''; }
+  function big(k) { var r = raw(k) === undefined ? {} : pqwRead(k, raw(k)); return r.e === 'big' ? r.v : null; }   /* 되물을 금액 — 없으면 null */
+  function errOf(k) { if (raw(k) === undefined) return ''; var e = pqwRead(k, raw(k)).e; return e === 'big' ? T.msg.eBig.replace('#', pqwKor(big(k))) : e === 'id' && /\.birth$/.test(k) ? T.msg.eId : e !== 'id' && /^as\./.test(k) ? T.msg.ePct : ERR[e] || ''; }
   /* 칸에 보일 글 */
   function shown(k) { var r = raw(k), as = /^as\./.test(k), v = as ? ST.as[k.slice(3)] : ST.a[k]; return r !== undefined ? (r === PQW_ID ? '' : r) : v == null || v === '?' ? '' : pqwShow(k, v); }
   function fixIn(pre, skip) { return pqwBad(ST).some(function (k) { return k !== skip && k.indexOf(pre + '.') === 0; }); }   /* skip = 지금 적는 칸 */
@@ -648,7 +657,8 @@ function pqwKor(n) {
       + ' placeholder="' + (unk ? esc(T.btn.unk) : '') + '" value="' + esc(shown(k)) + '">'
       + '<span class="unit">' + esc(unit || (t === 'y' ? '년' : '')) + '</span>'
       + '<button type="button" class="unk' + (unk ? ' on' : '') + '" data-unk="' + k + '" aria-pressed="' + (unk ? 'true' : 'false') + '" aria-label="' + esc((label || aria) + ' ' + T.btn.unk) + '">' + esc(T.btn.unk) + '</button></div>'
-      + '<div class="fread">' + esc(unit === '만 원' && num != null ? pqwKor(num) : '') + '</div><div class="ferr" role="alert">' + esc(errOf(k)) + '</div></div>';
+      + '<div class="fread" tabindex="-1">' + esc(unit === '만 원' && num != null ? pqwKor(num) : '') + '</div><div class="ferr" role="alert">' + esc(errOf(k)) + '</div>'
+      + (unit === '만 원' ? '<button type="button" class="yes" data-yes="' + k + '" aria-label="' + esc((!label || aria.slice(-label.length) === label ? aria : aria + ' ' + label).replace(/ 금액$/, '') + ' ' + T.btn.big) + '"' + (big(k) == null ? ' hidden' : '') + '>' + esc(T.btn.big) + '</button>' : '') + '</div>';
   }
   function hText(k, label, aria, ph) {
     var v = shown(k), at = ' class="in' + (errOf(k) ? ' bad' : '') + '" id="' + fid(k) + '" data-k="' + k + '" maxlength="200" autocomplete="off"' + (label ? '' : ' aria-label="' + esc(aria) + '"') + (ph ? ' placeholder="' + esc(ph) + '"' : '');
@@ -736,7 +746,7 @@ function pqwKor(n) {
     el('stats').innerHTML = [[ST_TXT.ans, S.ans], [ST_TXT.unk, S.unk], [ST_TXT.na, S.na], [ST_TXT.blank, S.blank]].map(function (x) { return '<div class="stat"><b>' + x[1] + '</b><span>' + x[0] + '</span></div>'; }).join('');
     var fx = pqwBad(ST).map(function (k) { return X.key[k].q; }).filter(function (q, i, A) { return A.indexOf(q) === i; }), bl = pqwBlank(ST).filter(function (q) { return fx.indexOf(q) < 0; }), any = pqwHasAny(ST);
     var gos = function (A) { return '<div class="gos">' + A.map(function (q) { return '<button type="button" class="go" data-go="' + q + '" aria-label="' + esc(q + ' ' + X.q[q].title) + '">' + q + '</button>'; }).join('') + '</div>'; };
-    el('blanks').innerHTML = (fx.length ? '<p class="ferr">' + esc(T.head.fix) + ' ' + pqwBad(ST).length + '개입니다.</p>' + hints(['fix', 'fixNo', 'go']) + gos(fx) : '') + (fx.length && !any && !bl.length ? '' : !any ? '<p class="hint">' + esc(T.msg.eEmpty) + '</p>'
+    el('blanks').innerHTML = (fx.length ? '<p class="ferr">' + esc(T.head.fix) + ' ' + pqwBad(ST).length + '개입니다.</p>' + hints(['fix'].concat(pqwBad(ST).some(function (k) { return big(k) != null; }) ? ['big'] : [], ['fixNo', 'go'])) + gos(fx) : '') + (fx.length && !any && !bl.length ? '' : !any ? '<p class="hint">' + esc(T.msg.eEmpty) + '</p>'
       : bl.length ? '<p class="hint">' + esc(T.head.blank) + ' ' + bl.length + '개입니다.</p>' + hints(['go', 'blankOk']) + gos(bl)
       : fx.length ? '' : '<p class="hint">' + esc(T.msg.allDone) + '</p>');
     el('secs').innerHTML = PREPQ_DEF.map(function (D) { var b = S.bySec[D[0]] || { ans: 0, total: 0 }; return '<button type="button" class="go wide" data-page="' + D[0] + '">' + esc(D[0] + ' ' + D[1]) + '<span>' + (ST.na[D[0]] ? ST_TXT.na : b.ans + '/' + b.total) + '</span></button>'; }).join('')
@@ -804,7 +814,7 @@ function pqwKor(n) {
   }
   /* ── 누르는 동안에는 화면을 고치지 않는다 ──
      칸을 떠나며 까닭 글이 생기면 그 아래 단추가 밀려, 막 누른 단추가 먹지 않는다. 답은 바로 적고 그림만 누름이 끝난 뒤에 고친다 */
-  var DOWN = false, WAIT = [], NAWAS = null;
+  var DOWN = false, WAIT = [], NAWAS = null, YES_AT = 0;
   function flush() { var w = WAIT; WAIT = []; w.forEach(function (f) { f(); }); }
   function later(f) { WAIT.push(f); setTimeout(function () { if (!DOWN) flush(); }, 0); }
   function lift() { DOWN = false; setTimeout(flush, 0); }
@@ -835,11 +845,13 @@ function pqwKor(n) {
 
   /* 적는 동안에는 읽힌 값만 보이고, 칸을 떠날 때(change) 읽은 꼴로 바꿔 적거나 고칠 길을 알린다 */
   function paintCell(t, done) {
-    var k = keyOf(t), box = t.closest('.f'), v = ST.a[k], er = errOf(k), s = shown(k);
-    if (done || !er) { setErr(box, er); t.classList.toggle('bad', !!er); }
+    var k = keyOf(t), box = t.closest('.f'), v = ST.a[k], er = errOf(k), s = shown(k), n = big(k), y = box.querySelector('.yes');
+    if (done || !er) t.classList.toggle('bad', !!er);
+    if (done || !er || n != null || (y && !y.hidden)) setErr(box, done ? er : '');   /* 되묻는 글은 고쳐 적는 동안 지운다 — 앞 금액을 묻는 글과 단추가 남으면 다른 금액을 맞다고 누른다 */
+    if (y) y.hidden = !(done && n != null);
     if (done && t.value !== s) t.value = s;
     var u = box.querySelector('.unk'); if (u) { var on = v === '?'; u.classList.toggle('on', on); u.setAttribute('aria-pressed', on ? 'true' : 'false'); t.placeholder = on ? T.btn.unk : ''; }
-    var fr = box.querySelector('.fread'); if (fr) fr.textContent = (typeof v === 'number' && pqwUnit(k) === '만 원') ? pqwKor(v) : '';
+    var fr = box.querySelector('.fread'); if (fr) fr.textContent = (typeof v === 'number' && pqwUnit(k) === '만 원') ? pqwKor(v) : (n != null && !done) ? pqwKor(n) : '';
   }
   /* 칸 하나의 열쇠 — 가정 칸은 as.inf 꼴 */
   function keyOf(t) { var d = t && t.dataset; return !d ? '' : d.k || (d.as ? 'as.' + d.as : ''); }
@@ -879,9 +891,15 @@ function pqwKor(n) {
   view.addEventListener('focusout', function (e) { if (!BUSY && DIRTY && DIRTY === e.target) leave(DIRTY); });
   view.addEventListener('click', function (e) {
     var t = e.target && e.target.closest ? e.target.closest('button') : null; if (!t || t.disabled) return;
-    var d = t.dataset, box = t.closest('.f');
+    var d = t.dataset, box = t.closest('.f'), gap = Date.now() - YES_AT;
+    if (gap >= 0 && gap < 500) { NAWAS = null; return; }   /* 「금액 맞음」을 두 번 누르면 둘째 누름은 그 자리로 올라온 다른 단추(해당 없음 · 모름)에 닿는다 → 듣지 않는다 */
     if (d.unk) {
       pqwUnk(ST, d.unk, ST.a[d.unk] !== '?'); paintCell(box.querySelector('input'), true); return after(d.unk);
+    }
+    if (d.yes) {
+      if (!pqwYes(ST, d.yes)) return; YES_AT = Date.now(); paintCell(box.querySelector('input'), true);
+      try { box.querySelector('.fread').focus({ preventScroll: true }); } catch (_) {}   /* 누른 단추가 사라지므로 읽은 금액으로 옮긴다(칸으로 옮기면 폰 글자판이 뜬다) */
+      return after(d.yes);
     }
     if (d.c) {
       var kc = d.c, def = X.key[kc], r = pqwPick(ST, kc, d.v), v = ST.a[kc];
